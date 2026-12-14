@@ -52,7 +52,7 @@ RestartSec=10
 WantedBy=multi-user.target
 "@
 
-$remoteScript = "echo '$serviceContent' | sudo tee /etc/systemd/system/luxe-naturals.service > /dev/null && " +
+$remoteScript = "if [ ! -f /etc/systemd/system/luxe-naturals.service ]; then echo '$serviceContent' | sudo tee /etc/systemd/system/luxe-naturals.service > /dev/null; fi && " +
                 "sudo systemctl daemon-reload && " +
                 "sudo systemctl enable luxe-naturals.service && " +
                 "sudo systemctl restart luxe-naturals.service && " +
