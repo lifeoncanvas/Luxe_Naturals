@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
+import { PayPalScriptProvider } from '@paypal/react-paypal-js';
+import PayPalCheckoutSection from './PayPalCheckoutSection';
 import {
   ShoppingBag,
   Search,
@@ -487,7 +488,7 @@ const KINGSCHAT_CLIENT_ID = process.env.REACT_APP_KINGSCHAT_CLIENT_ID || '551038
 const KINGSCHAT_API_KEY = process.env.REACT_APP_KINGSCHAT_API_KEY || 'bGMvMYE5ha5NBApyUgsJ2CXzA3PyUVXmRKUtzLxlKGw=';
 
 // ─── PayPal Configuration ──────────────────────────────────────────
-const PAYPAL_CLIENT_ID = process.env.REACT_APP_PAYPAL_CLIENT_ID || 'BAAggiaHHgL_NHO41jg8QQZRnWHNGY4Z3tMWTvmr83wZqlkPAk3Vi8ZmrwX90FRANuEhIh_58WathfXjrg';
+const PAYPAL_CLIENT_ID = (process.env.REACT_APP_PAYPAL_CLIENT_ID || '').trim();
 const API_BASE = (() => {
   if (typeof window === 'undefined') return process.env.REACT_APP_API_BASE || 'https://lichtluxenaturals.org/api';
   const host = window.location.hostname;
@@ -1203,10 +1204,6 @@ function AppContent() {
   // Process and sync completed storefront checkout into Admin Orders & Inventory
   const processCompletedOrder = async (paymentMethod = 'PayPal') => {
     if (cart.length === 0) return;
-    if (paymentMethod === 'Credit / Debit Card') {
-      showToast('Credit card payment is currently disabled pending gateway setup.');
-      return;
-    }
 
     let newOrderId = `LN-${1083 + adminOrders.length}`;
     let confirmedTotal = cartTotal;
@@ -1964,9 +1961,9 @@ function AppContent() {
   // Get JWT token from localStorage (set during auth login)
   const getAuthToken = () => localStorage.getItem('lln_token');
 
-  // Create PayPal order via backend POST /api/paypal/create-order (with 30s timeout & fallback)
+  // Create PayPal order via backend POST /api/paypal/create-order (server-side Orders v2, 30s timeout)
   // Guarantees exact 2-decimal GBP string totals matching PayPalScriptProvider SDK
-  const createPayPalOrder = useCallback(async (data, actions) => {
+  const createPayPalOrder = useCallback(async (data = {}) => {
     setPaymentError('');
     setIsPreparingOrder(true);
 
@@ -1977,9 +1974,11 @@ function AppContent() {
     const subtotalStr = penceToStr(calcSubtotalPence);
     const deliveryStr = penceToStr(calcDeliveryPence);
     const totalStr = penceToStr(calcTotalPence);
+    const paymentSource = data?.paymentSource === 'card' ? 'card' : 'paypal';
 
     const requestBody = {
       currency: 'GBP',
+      paymentSource: paymentSource,
       deliveryOption: deliveryOption,
       expectedSubtotal: subtotalStr,
       expectedDeliveryFee: deliveryStr,
@@ -1991,9 +1990,9 @@ function AppContent() {
       }))
     };
 
-    console.log('[PayPal createOrder] Initiating order creation:', {
+    console.log('[PayPal createOrder] Initiating server order creation:', {
       endpoint: `${API_BASE}/paypal/create-order`,
-      fundingSource: data?.paymentSource || 'unknown',
+      paymentSource: paymentSource,
       payload: requestBody
     });
 
@@ -2001,116 +2000,85 @@ function AppContent() {
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
-      // 1. Try server-side order creation (with explicit currency: 'GBP')
+      const token = getAuthToken();
+      const authHeaders = {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      };
+
+      const response = await fetch(`${API_BASE}/paypal/create-order`, {
+        method: 'POST',
+        headers: authHeaders,
+        signal: controller.signal,
+        body: JSON.stringify(requestBody),
+      });
+      clearTimeout(timeoutId);
+
+      const rawResponseText = await response.text();
+      let orderData = null;
       try {
-        const token = getAuthToken();
-        const authHeaders = {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        };
-
-        const response = await fetch(`${API_BASE}/paypal/create-order`, {
-          method: 'POST',
-          headers: authHeaders,
-          signal: controller.signal,
-          body: JSON.stringify(requestBody),
-        });
-        clearTimeout(timeoutId);
-
-        const rawResponseText = await response.text();
-        let orderData = null;
-        try {
-          orderData = rawResponseText ? JSON.parse(rawResponseText) : null;
-        } catch (parseErr) {
-          console.error('[PayPal createOrder] Failed to parse JSON response:', rawResponseText);
-        }
-
-        console.log('[PayPal createOrder] Backend response:', {
-          status: response.status,
-          ok: response.ok,
-          body: orderData || rawResponseText
-        });
-
-        if (!response.ok) {
-          const serverMsg = orderData?.message || rawResponseText || `HTTP ${response.status}`;
-          console.error('[PayPal createOrder] Backend returned non-200 status:', response.status, serverMsg);
-        } else {
-          const validOrderId = orderData && typeof orderData.id === 'string' ? orderData.id.trim() : '';
-          const returnedCurrency = (orderData?.currency || 'GBP').toUpperCase();
-          if (validOrderId && returnedCurrency === 'GBP') {
-            if (orderData.totalAmount && orderData.totalAmount !== totalStr) {
-              console.warn('[PayPal createOrder] Server total differs from client estimate:', {
-                serverTotal: orderData.totalAmount,
-                clientTotal: totalStr
-              });
-            }
-            console.log('[PayPal createOrder] Valid server PayPal order ID:', validOrderId);
-            return validOrderId;
-          }
-          console.error('[PayPal createOrder] Invalid order payload from backend:', orderData);
-        }
-      } catch (backendErr) {
-        clearTimeout(timeoutId);
-        if (backendErr?.name === 'AbortError') {
-          console.error('[PayPal createOrder] Backend request timed out after 30s');
-        } else {
-          console.error('[PayPal createOrder] Network/fetch error calling backend:', backendErr?.message || backendErr);
-        }
+        orderData = rawResponseText ? JSON.parse(rawResponseText) : null;
+      } catch (parseErr) {
+        console.error('[PayPal createOrder] Failed to parse JSON response:', rawResponseText);
       }
 
-      // 2. Direct client SDK action fallback (guaranteed 2-decimal GBP strings)
-      if (actions && actions.order && typeof actions.order.create === 'function') {
-        try {
-          const fallbackPayload = {
-            intent: 'CAPTURE',
-            purchase_units: [
-              {
-                description: 'LICHT LUXE NATURALS Order — Pure Botanicals (UK)',
-                amount: {
-                  currency_code: 'GBP',
-                  value: totalStr,
-                  breakdown: {
-                    item_total: {
-                      currency_code: 'GBP',
-                      value: subtotalStr
-                    },
-                    shipping: {
-                      currency_code: 'GBP',
-                      value: deliveryStr
-                    }
-                  }
-                }
-              }
-            ]
-          };
-          console.log('[PayPal createOrder] Using client actions.order.create fallback:', fallbackPayload);
-          const orderId = await actions.order.create(fallbackPayload);
-          console.log('[PayPal createOrder] Client fallback created PayPal order ID:', orderId);
-          return orderId;
-        } catch (sdkErr) {
-          console.error('[PayPal createOrder] Client actions.order.create failed:', sdkErr);
-          const errMsg = "We couldn't initialize your payment session. You have not been charged — please try again.";
-          setPaymentError(errMsg);
-          showToast(errMsg);
-          throw sdkErr;
-        }
+      console.log('[PayPal createOrder] Backend response:', {
+        status: response.status,
+        ok: response.ok,
+        body: orderData || rawResponseText
+      });
+
+      if (!response.ok) {
+        const serverMsg = orderData?.message || rawResponseText || `HTTP ${response.status}`;
+        console.error('[PayPal createOrder] Backend returned non-200 status:', response.status, serverMsg);
+        const errMsg = "We couldn't start your payment session. You have not been charged — please try again.";
+        setPaymentError(errMsg);
+        showToast(errMsg);
+        throw new Error(serverMsg);
       }
 
-      const initErrMsg = 'Could not initialize PayPal order in GBP. Please refresh and try again.';
-      setPaymentError(initErrMsg);
-      showToast(initErrMsg);
-      throw new Error(initErrMsg);
+      const validOrderId = orderData && typeof orderData.id === 'string' ? orderData.id.trim() : '';
+      const returnedCurrency = (orderData?.currency || 'GBP').toUpperCase();
+      if (!validOrderId || returnedCurrency !== 'GBP') {
+        console.error('[PayPal createOrder] Invalid order payload from backend:', orderData);
+        const errMsg = 'Could not initialize PayPal order in GBP. You have not been charged — please try again.';
+        setPaymentError(errMsg);
+        showToast(errMsg);
+        throw new Error(errMsg);
+      }
+
+      if (orderData.totalAmount && orderData.totalAmount !== totalStr) {
+        console.warn('[PayPal createOrder] Server total differs from client estimate:', {
+          serverTotal: orderData.totalAmount,
+          clientTotal: totalStr
+        });
+      }
+
+      console.log('[PayPal createOrder] Valid server PayPal order ID:', validOrderId);
+      return validOrderId;
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (err?.name === 'AbortError') {
+        console.error('[PayPal createOrder] Backend request timed out after 30s');
+        const timeoutMsg = 'Payment setup timed out after 30 seconds. You have not been charged — please try again.';
+        setPaymentError(timeoutMsg);
+        showToast(timeoutMsg);
+        throw new Error(timeoutMsg);
+      }
+      console.error('[PayPal createOrder] Order creation error:', err?.message || err);
+      const fallbackErrMsg = "We couldn't reach the payment server. You have not been charged — please try again.";
+      setPaymentError((prev) => prev || fallbackErrMsg);
+      throw err;
     } finally {
       clearTimeout(timeoutId);
-      // Always release preparing state immediately so inline Debit/Credit Card fields remain interactive!
+      // Always release preparing & card submit state if createOrder returns/throws before onApprove
       setIsPreparingOrder(false);
     }
   }, [cart, deliveryOption, shippingAddress]);
 
-  // Capture PayPal order after buyer approval
-  // Idempotent, server-driven, 30s timeout protected, resets loading in every path.
-  const capturePayPalOrder = useCallback(async (data, actions) => {
-    // Idempotency safeguard: if capture is already in progress, ignore duplicate clicks/invocations
+  // Capture PayPal order after buyer approval (PayPal Wallet or 3D Secure CardFields)
+  // Idempotent, strictly server-driven, 30s timeout protected, resets loading in every path.
+  const capturePayPalOrder = useCallback(async (data) => {
     if (isCapturingRef.current) {
       console.warn('[PayPal onApprove] Duplicate capture ignored because capture is already in progress.');
       return;
@@ -2121,10 +2089,11 @@ function AppContent() {
     setPaymentProcessing(true);
 
     const orderId = data?.orderID;
-    console.log('[PayPal onApprove] Payment approved by buyer, starting capture:', {
+    console.log('[PayPal onApprove] Payment approved by buyer, starting server capture:', {
       orderID: orderId,
       payerID: data?.payerID || null,
-      paymentSource: data?.paymentSource || null
+      paymentSource: data?.paymentSource || null,
+      liabilityShift: data?.liabilityShift || null
     });
 
     if (!orderId) {
@@ -2155,96 +2124,45 @@ function AppContent() {
         }))
       };
 
-      let result = null;
+      console.log('[PayPal onApprove] Calling backend capture:', {
+        endpoint: `${API_BASE}/paypal/capture-order/${orderId}`,
+        payload: capturePayload
+      });
+
+      const response = await fetch(`${API_BASE}/paypal/capture-order/${orderId}`, {
+        method: 'POST',
+        headers: authHeaders,
+        signal: controller.signal,
+        body: JSON.stringify(capturePayload),
+      });
+      clearTimeout(timeoutId);
+
+      const rawCaptureText = await response.text();
+      let parsedCapture = null;
       try {
-        console.log('[PayPal onApprove] Calling backend capture:', {
-          endpoint: `${API_BASE}/paypal/capture-order/${orderId}`,
-          payload: capturePayload
-        });
+        parsedCapture = rawCaptureText ? JSON.parse(rawCaptureText) : null;
+      } catch (_) { }
 
-        const response = await fetch(`${API_BASE}/paypal/capture-order/${orderId}`, {
-          method: 'POST',
-          headers: authHeaders,
-          signal: controller.signal,
-          body: JSON.stringify(capturePayload),
-        });
-        clearTimeout(timeoutId);
+      console.log('[PayPal onApprove] Backend capture response:', {
+        status: response.status,
+        ok: response.ok,
+        body: parsedCapture || rawCaptureText
+      });
 
-        const rawCaptureText = await response.text();
-        let parsedCapture = null;
-        try {
-          parsedCapture = rawCaptureText ? JSON.parse(rawCaptureText) : null;
-        } catch (_) { }
-
-        console.log('[PayPal onApprove] Backend capture response:', {
-          status: response.status,
-          ok: response.ok,
-          body: parsedCapture || rawCaptureText
-        });
-
-        if (response.ok && parsedCapture) {
-          result = parsedCapture;
-        } else {
-          console.error('[PayPal onApprove] Backend capture non-200 response:', response.status, parsedCapture || rawCaptureText);
-        }
-      } catch (beErr) {
-        clearTimeout(timeoutId);
-        if (beErr?.name === 'AbortError') {
-          console.error('[PayPal onApprove] Backend capture timed out after 30s');
-          throw new Error('Payment capture timed out after 30 seconds. Please check your email or contact support before retrying.');
-        }
-        console.warn('[PayPal onApprove] Backend capture network fallback to actions.order.capture:', beErr?.message);
+      if (!response.ok || !parsedCapture) {
+        const serverErrMsg = parsedCapture?.message || rawCaptureText || `HTTP ${response.status}`;
+        console.error('[PayPal onApprove] Backend capture non-200 response:', response.status, serverErrMsg);
+        throw new Error(serverErrMsg);
       }
 
-      // If backend didn't capture or returned error, fallback to direct client action & persist via /orders/checkout
-      if (!result && actions && actions.order && typeof actions.order.capture === 'function') {
-        console.log('[PayPal onApprove] Attempting client actions.order.capture() fallback...');
-        const clientCapture = await actions.order.capture();
-        console.log('[PayPal onApprove] Client capture result:', clientCapture);
-
-        const calculatedSubtotalPence = cart.reduce((sum, item) => sum + toPence(item.price) * (Number(item.quantity) || 1), 0);
-        const calculatedDeliveryPence = deliveryOption === 'express' ? 1099 : (calculatedSubtotalPence >= 7000 ? 0 : 699);
-        const calculatedTotalStr = penceToStr(calculatedSubtotalPence + calculatedDeliveryPence);
-
-        let fallbackOrderNum = `LLN-${orderId.slice(-6).toUpperCase()}`;
-        try {
-          const persistRes = await fetch(`${API_BASE}/orders/checkout`, {
-            method: 'POST',
-            headers: authHeaders,
-            body: JSON.stringify({
-              orderNumber: fallbackOrderNum,
-              paypalOrderId: orderId,
-              shippingInfo: shippingAddress,
-              items: cart.map(item => ({ id: item.id, quantity: item.quantity })),
-              deliveryOption: deliveryOption,
-              paymentMethod: 'PAYPAL'
-            })
-          });
-          if (persistRes.ok) {
-            const persisted = await persistRes.json();
-            if (persisted?.orderNumber) fallbackOrderNum = persisted.orderNumber;
-          }
-        } catch (persistErr) {
-          console.warn('[PayPal onApprove] Backup order persistence note:', persistErr?.message);
-        }
-
-        result = {
-          orderNumber: fallbackOrderNum,
-          totalAmount: calculatedTotalStr,
-          deliveryFee: penceToStr(calculatedDeliveryPence),
-          status: clientCapture.status || 'COMPLETED'
-        };
-      }
-
-      if (!result) {
-        throw new Error('PayPal payment could not be captured.');
-      }
+      const result = parsedCapture;
       console.log('✅ [PayPal onApprove] Confirmed PayPal order:', result);
 
       const serverTotal = Number(result.totalAmount || result.total || cartTotal);
       const serverOrderNumber = result.orderNumber || `LLN-${orderId.slice(-6).toUpperCase()}`;
       const carrier = result.carrier || (deliveryOption === 'express' ? 'Royal Mail Special Delivery Guaranteed' : 'Royal Mail Tracked 48');
       const trackingNumber = result.trackingNumber || `RM${Math.floor(100000000 + Math.random() * 900000000)}GB`;
+      const resolvedMethodLabel = result.paymentMethod || (data?.paymentSource === 'card' ? 'Card (PayPal)' : 'PayPal');
 
       const liveConfirmedOrder = {
         id: serverOrderNumber,
@@ -2263,12 +2181,12 @@ function AppContent() {
         total: serverTotal,
         deliveryMethod: deliveryOption === 'express' ? 'Express Delivery (1–2 Days)' : 'Standard Delivery (3–5 Days)',
         deliveryFee: deliveryFee,
-        paymentMethod: 'PayPal',
+        paymentMethod: resolvedMethodLabel,
         paymentStatus: 'Paid',
         deliveryStatus: 'Processing',
         carrier: carrier,
         trackingNumber: trackingNumber,
-        source: 'Online Storefront (PayPal)'
+        source: `Online Storefront (${resolvedMethodLabel})`
       };
 
       // Deduct inventory locally for immediate UI update
@@ -2306,14 +2224,16 @@ function AppContent() {
         deliveryFee: Number(deliveryFee).toFixed(2),
         carrier: carrier,
         trackingNumber: trackingNumber,
-        method: 'PayPal ✓'
+        method: `${resolvedMethodLabel} ✓`
       });
       showToast(`✨ Payment successful! Order #${serverOrderNumber} confirmed.`);
     } catch (error) {
       console.error('❌ [PayPal onApprove] Capture failed:', error);
-      const errMsg = error?.message && error.message.includes('timed out')
-        ? error.message
-        : "We couldn't complete your payment. You have not been charged. Please try again.";
+      const errMsg = error?.name === 'AbortError'
+        ? 'Payment capture timed out after 30 seconds. Please check your email or contact support before retrying.'
+        : (error?.message && !error.message.includes('Failed to fetch')
+          ? error.message
+          : "We couldn't complete your payment. You have not been charged. Please try again.");
       setPaymentError(errMsg);
       showToast(errMsg);
     } finally {
@@ -5120,110 +5040,37 @@ function AppContent() {
                     {/* Payment Methods */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
-                      {/* PAYPAL SMART BUTTONS (Active by Default) */}
+                      {/* PAYPAL & ADVANCED CARD FIELDS CHECKOUT (Active by Default) */}
                       {selectedPaymentMethod === 'paypal' && (
-                        <div style={{ border: '2px solid #C5A059', borderRadius: '8px', padding: '1.5rem', backgroundColor: '#FFFFFF', boxShadow: '0 4px 18px rgba(197, 160, 89, 0.12)' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.1rem', paddingBottom: '0.75rem', borderBottom: '1px solid #F0ECE1' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                              <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal" style={{ height: '22px' }} />
-                              <div>
-                                <div style={{ fontSize: '0.95rem', color: '#2D3A29', fontWeight: 700 }}>PayPal & Card Checkout</div>
-                                <div style={{ fontSize: '0.72rem', color: '#5C635B' }}>Fast, verified & encrypted UK checkout</div>
-                              </div>
-                            </div>
-                            <span style={{ fontSize: '0.7rem', backgroundColor: '#FAF6EE', border: '1px solid #C5A059', color: '#6E5535', padding: '0.2rem 0.55rem', borderRadius: '4px', fontWeight: 700 }}>
-                              RECOMMENDED
-                            </span>
-                          </div>
-
-                          <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.85rem', color: '#5C635B', lineHeight: 1.5 }}>
-                            Click the yellow <strong>PayPal</strong> button below to sign in, or click <strong>Debit or Credit Card</strong> to pay directly with your bank card (Visa, Mastercard, Maestro, Amex) — <em>no PayPal account required</em>.
-                          </p>
-
-                          {paymentError && (
-                            <div style={{
-                              marginBottom: '0.85rem',
-                              padding: '0.8rem 1rem',
-                              backgroundColor: '#FEF2F2',
-                              border: '1px solid #FECACA',
-                              borderRadius: '6px',
-                              color: '#991B1B',
-                              fontSize: '0.84rem',
-                              lineHeight: 1.45,
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              justifyContent: 'space-between',
-                              gap: '0.5rem'
-                            }}>
-                              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
-                                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                                <span>{paymentError}</span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setPaymentError('')}
-                                style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 0, fontWeight: 700 }}
-                                aria-label="Dismiss payment error"
-                              >
-                                ×
-                              </button>
-                            </div>
-                          )}
-
-                          {(paymentProcessing || isPreparingOrder) && (
-                            <div style={{ textAlign: 'center', padding: '0.85rem 1rem', marginBottom: '0.75rem', backgroundColor: '#FAF6EE', border: '1px solid #E5DFC5', borderRadius: '6px', color: '#6E5535', fontSize: '0.88rem', fontWeight: 500 }}>
-                              <div style={{ display: 'inline-block', width: '18px', height: '18px', border: '2px solid #E5DFC5', borderTopColor: '#C5A059', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginRight: '0.5rem', verticalAlign: 'middle' }}></div>
-                              {paymentProcessing ? 'Completing your payment securely...' : 'Preparing secure checkout...'}
-                            </div>
-                          )}
-
-                          <div style={{ opacity: paymentProcessing ? 0.55 : 1, pointerEvents: paymentProcessing ? 'none' : 'auto' }}>
-                            <PayPalButtons
-                              style={{
-                                layout: 'vertical',
-                                color: 'gold',
-                                shape: 'rect',
-                                label: 'pay',
-                                height: 48,
-                                tagline: false,
-                              }}
-                              onClick={(data, actions) => {
-                                setPaymentError('');
-                                console.log('[PayPal onClick] Button clicked, fundingSource:', data?.fundingSource || 'unknown');
-                                return actions.resolve();
-                              }}
-                              createOrder={createPayPalOrder}
-                              onApprove={capturePayPalOrder}
-                              onError={(err) => {
-                                console.error('❌ [PayPal onError] SDK error callback:', err);
-                                isCapturingRef.current = false;
-                                setIsPreparingOrder(false);
-                                setPaymentProcessing(false);
-                                const msg = err?.message || String(err || '');
-                                if (!msg.toLowerCase().includes('closed') && !msg.toLowerCase().includes('cancel')) {
-                                  const friendlyMsg = "We couldn't complete your payment. You have not been charged. Please try again.";
-                                  setPaymentError(friendlyMsg);
-                                  showToast(friendlyMsg);
-                                }
-                              }}
-                              onCancel={(data) => {
-                                console.warn('[PayPal onCancel] Buyer cancelled checkout:', data);
-                                isCapturingRef.current = false;
-                                setIsPreparingOrder(false);
-                                setPaymentProcessing(false);
-                                showToast('PayPal checkout cancelled. You have not been charged.');
-                              }}
-                            />
-                          </div>
-
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginTop: '1.15rem', color: '#8C887B', fontSize: '0.75rem' }}>
-                            <span>🔒 256-Bit SSL Encrypted</span>
-                            <span>•</span>
-                            <span>✓ Official UK PayPal Partner</span>
-                            <span>•</span>
-                            <span>✓ Buyer Protection</span>
-                          </div>
-                        </div>
+                        <PayPalCheckoutSection
+                          paypalClientId={PAYPAL_CLIENT_ID}
+                          paypalInitialOptions={paypalInitialOptions}
+                          cartTotalStr={penceToStr(totalPence)}
+                          shippingAddress={shippingAddress}
+                          isPreparingOrder={isPreparingOrder}
+                          paymentProcessing={paymentProcessing}
+                          paymentError={paymentError}
+                          onClearError={() => setPaymentError('')}
+                          onTryAgain={() => {
+                            isCapturingRef.current = false;
+                            setIsPreparingOrder(false);
+                            setPaymentProcessing(false);
+                            setPaymentError('');
+                          }}
+                          onSetError={(msg) => setPaymentError(msg)}
+                          onStartSubmit={() => {
+                            setPaymentError('');
+                            setPaymentProcessing(true);
+                          }}
+                          onResetLoading={() => {
+                            isCapturingRef.current = false;
+                            setIsPreparingOrder(false);
+                            setPaymentProcessing(false);
+                          }}
+                          createOrder={createPayPalOrder}
+                          onApprove={capturePayPalOrder}
+                          showToast={showToast}
+                        />
                       )}
 
                       {/* ESPEES (ESP) · LOVEWORLD PAY OPTION */}
@@ -6144,7 +5991,7 @@ function AppContent() {
 
 export default function App() {
   return (
-    <PayPalScriptProvider options={paypalInitialOptions}>
+    <PayPalScriptProvider deferLoading={!PAYPAL_CLIENT_ID} options={paypalInitialOptions}>
       <AppContent />
     </PayPalScriptProvider>
   );
