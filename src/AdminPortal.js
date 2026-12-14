@@ -34,13 +34,10 @@ import {
 import './AdminPortal.css';
 
 const API_BASE = (() => {
-  if (typeof window === 'undefined') return process.env.REACT_APP_API_BASE || 'http://localhost:8080/api';
+  if (typeof window === 'undefined') return process.env.REACT_APP_API_BASE || 'https://lichtluxenaturals.org/api';
   const host = window.location.hostname;
   if (host === 'localhost' || host === '127.0.0.1') {
-    return process.env.REACT_APP_API_BASE || 'http://localhost:8080/api';
-  }
-  if (host.startsWith('192.168.') || host.startsWith('10.') || host.startsWith('172.')) {
-    return `http://${host}:8080/api`;
+    return process.env.REACT_APP_API_BASE || 'https://lichtluxenaturals.org/api';
   }
   return '/api';
 })();

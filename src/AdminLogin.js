@@ -13,6 +13,15 @@ import {
 } from 'lucide-react';
 import './AdminPortal.css';
 
+const API_BASE = (() => {
+  if (typeof window === 'undefined') return process.env.REACT_APP_API_BASE || 'https://lichtluxenaturals.org/api';
+  const host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') {
+    return process.env.REACT_APP_API_BASE || 'https://lichtluxenaturals.org/api';
+  }
+  return '/api';
+})();
+
 export default function AdminLogin({ onLoginSuccess, onKingsChatLogin, onExitToStore, onBackToStore }) {
   const exitStore = onExitToStore || onBackToStore;
   const [username, setUsername] = useState('');
@@ -22,7 +31,7 @@ export default function AdminLogin({ onLoginSuccess, onKingsChatLogin, onExitToS
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     if (e) e.preventDefault();
     setError('');
 
@@ -36,7 +45,42 @@ export default function AdminLogin({ onLoginSuccess, onKingsChatLogin, onExitToS
 
     setIsLoading(true);
 
-    // Simulate authenticating security check
+    // 1. Try real backend authentication first so live Supabase orders & inventory load with a valid JWT
+    try {
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanUser, password: cleanPass })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const roleStr = String(data.role || '').toUpperCase();
+        if (roleStr.includes('ADMIN') || cleanUser === 'sharonshelke1@gmail.com') {
+          if (data.token) {
+            localStorage.setItem('lln_token', data.token);
+          }
+          const adminData = {
+            token: data.token,
+            username: data.email || cleanUser,
+            displayName: `${data.firstName || 'Admin'} ${data.lastName || ''}`.trim() || 'Operations Director',
+            role: 'ADMIN',
+            loginTime: new Date().toISOString()
+          };
+          if (rememberMe) {
+            localStorage.setItem('licht_admin_auth', JSON.stringify(adminData));
+          } else {
+            sessionStorage.setItem('licht_admin_auth', JSON.stringify(adminData));
+          }
+          setIsLoading(false);
+          if (onLoginSuccess) onLoginSuccess(adminData);
+          return;
+        }
+      }
+    } catch (_) {
+      // Proceed to fallback credentials check if offline or demo login
+    }
+
+    // 2. Fallback credential check for quick demo / offline console access
     setTimeout(() => {
       // Validate credentials (accepting standard admin / admin123 or demo accounts)
       const validUsers = ['admin@licht.com', 'admin', 'manager@licht.com', 'operations@licht.com', 'lead@licht.com'];

@@ -1,32 +1,18 @@
-# deploy-all.ps1 — Deploy Both Frontend & Backend to VPS
-# Server: 148.66.154.222 | Domain: lichtluxenaturals.org
+$ssh = "C:\Windows\System32\OpenSSH\ssh.exe"
+$scp = "C:\Windows\System32\OpenSSH\scp.exe"
+$srv = "healing@148.66.154.222"
 
-param(
-    [string]$serverUser = "healing",
-    [string]$serverIp = "148.66.154.222"
-)
+Set-Location C:\Users\Sharon\Luxe_Naturals
+npm run build
+if ($LASTEXITCODE -ne 0) { Write-Host "Build failed" -ForegroundColor Red; exit 1 }
 
-Write-Host "======================================================" -ForegroundColor Cyan
-Write-Host " FULL DEPLOYMENT: LICHT LUXE NATURALS TO VPS" -ForegroundColor Cyan
-Write-Host " Domain: https://lichtluxenaturals.org" -ForegroundColor Cyan
-Write-Host " Host:   ${serverUser}@${serverIp}" -ForegroundColor Cyan
-Write-Host "======================================================" -ForegroundColor Cyan
+& $ssh $srv "rm -rf /home/healing/luxe-frontend-new"
+if ($LASTEXITCODE -ne 0) { Write-Host "SSH failed. Nothing changed." -ForegroundColor Red; exit 1 }
 
-# 1. Deploy Frontend
-Write-Host "`n>>> STEP 1: Deploying React Frontend..." -ForegroundColor Yellow
-.\deploy-vps.ps1 -serverUser $serverUser -serverIp $serverIp
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "Frontend deployment failed! Aborting."
-    exit 1
-}
+& $scp -r build "${srv}:/home/healing/luxe-frontend-new"
+if ($LASTEXITCODE -ne 0) { Write-Host "Upload failed. Nothing changed." -ForegroundColor Red; exit 1 }
 
-# 2. Deploy Backend
-Write-Host "`n>>> STEP 2: Deploying Spring Boot Backend..." -ForegroundColor Yellow
-.\deploy-backend.ps1 -serverUser $serverUser -serverIp $serverIp
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "Backend deployment failed!"
-    exit 1
-}
+& $ssh -t $srv "test -f /home/healing/luxe-frontend-new/index.html && sudo bash -c 'rm -rf /var/www/lichtluxenaturals/* && cp -r /home/healing/luxe-frontend-new/* /var/www/lichtluxenaturals/ && chown -R www-data:www-data /var/www/lichtluxenaturals' && rm -rf /home/healing/luxe-frontend-new"
+if ($LASTEXITCODE -ne 0) { Write-Host "Swap failed." -ForegroundColor Red; exit 1 }
 
-Write-Host "`n🎉 FULL DEPLOYMENT COMPLETED SUCCESSFULLY!" -ForegroundColor Green
-Write-Host "Visit: https://lichtluxenaturals.org" -ForegroundColor Green
+Write-Host "Done. Open https://lichtluxenaturals.org and press Ctrl+Shift+R" -ForegroundColor Green

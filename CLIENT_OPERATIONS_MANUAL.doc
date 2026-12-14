@@ -1,0 +1,517 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:w="urn:schemas-microsoft-com:office:word"
+xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>LICHT LUXE NATURALS — Website Owner's Guide</title>
+<!--[if gte mso 9]><xml>
+<w:WordDocument>
+  <w:View>Print</w:View>
+  <w:Zoom>100</w:Zoom>
+  <w:DoNotOptimizeForBrowser/>
+</w:WordDocument>
+</xml><![endif]-->
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    color: #242B22;
+    background: #FFFFFF;
+    line-height: 1.55;
+    font-size: 10.5pt;
+    margin: 0;
+    padding: 0;
+  }
+  .cover-banner {
+    background: #2D3A29;
+    color: #FAF7F2;
+    padding: 22px 26px;
+    border-radius: 8px;
+    border-bottom: 4px solid #C5A059;
+    margin-bottom: 18px;
+  }
+  .cover-brand {
+    font-size: 9pt;
+    letter-spacing: 0.22em;
+    color: #C5A059;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .cover-banner h1.doc-title {
+    margin: 0 0 6px 0;
+    font-size: 20pt;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #FAF7F2;
+    font-weight: 600;
+    border: none;
+    padding: 0;
+  }
+  .cover-sub {
+    font-size: 9.5pt;
+    color: #DFCAA7;
+    margin: 0;
+  }
+  h1.part-heading {
+    background: #FAF6EE;
+    color: #2D3A29;
+    border-left: 5px solid #C5A059;
+    padding: 10px 14px;
+    font-size: 14pt;
+    font-family: Georgia, 'Times New Roman', serif;
+    margin-top: 22px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+  }
+  h2 {
+    color: #2D3A29;
+    font-size: 12pt;
+    border-bottom: 1.5px solid #E5DFC5;
+    padding-bottom: 4px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #6E5535;
+    font-size: 10.8pt;
+    margin-top: 12px;
+    margin-bottom: 5px;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 6px 0;
+  }
+  ul, ol {
+    margin: 6px 0 10px 0;
+    padding-left: 22px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  li ul, li ol {
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+  code {
+    background: #F4EFE6;
+    color: #6E5535;
+    border: 1px solid #E5DFC5;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 9.2pt;
+    font-weight: 600;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #2D3A29;
+    color: #DFCAA7;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+    border: 1px solid #2D3A29;
+  }
+  td {
+    padding: 7px 10px;
+    border: 1px solid #E5DFC5;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td {
+    background: #FDFCF9;
+  }
+  .tip-box {
+    background: #FAF6EE;
+    border: 1px solid #C5A059;
+    border-left: 4px solid #C5A059;
+    border-radius: 4px;
+    padding: 9px 12px;
+    margin: 10px 0;
+    font-size: 9.8pt;
+    color: #2D3A29;
+    page-break-inside: avoid;
+  }
+  hr {
+    border: none;
+    border-top: 1px solid #E5DFC5;
+    margin: 14px 0;
+  }
+  .arrow {
+    color: #6E5535;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+  <div class="cover-banner">
+    <div class="cover-brand">LICHT LUXE NATURALS &bull; MADE IN LOVEWORLD</div>
+    <h1 class="doc-title">Website Owner's Simple Step-by-Step Guide</h1>
+    <p class="cover-sub">Plain-English Instructions for Daily Store Operations, Orders, Stock, Payments &amp; Team Management</p>
+  </div>
+  <p>Welcome to your <strong>LICHT LUXE NATURALS</strong> website guide!</p>
+  <p>This manual is written in plain, everyday English — <strong>no technical knowledge needed</strong>. Follow these simple steps whenever you want to check orders, update product stock, handle phone orders, manage customers, or update settings.</p>
+  <hr/>
+  <h2>Quick Reference (Keep This Handy)</h2>
+  <table><thead><tr><th>What You Need</th><th>Where to Go / What to Use</th></tr></thead><tbody><tr><td><strong>Live Customer Website</strong></td><td><code>https://lichtluxenaturals.org</code></td></tr><tr><td><strong>Admin Dashboard (Staff Only)</strong></td><td><code>https://lichtluxenaturals.org/admin</code></td></tr><tr><td><strong>Business Phone / Dispatch Line</strong></td><td><code>07831082965</code></td></tr><tr><td><strong>Business Email</strong></td><td><code>info@lichtluxenaturals.org</code></td></tr><tr><td><strong>Instagram Handle</strong></td><td><code>@lichtluxenaturals</code></td></tr><tr><td><strong>Website Currency</strong></td><td>British Pounds (<code>£ GBP</code>)</td></tr><tr><td><strong>Free Standard Shipping Rule</strong></td><td>Automatic on orders of <strong>£70.00 or more</strong></td></tr><tr><td><strong>Standard Delivery Fee (3–5 Days)</strong></td><td><strong>£6.99</strong> (or FREE over £70.00)</td></tr><tr><td><strong>Express Delivery Fee (1–2 Days)</strong></td><td><strong>£10.99</strong></td></tr></tbody></table>
+  <hr/>
+  <h1 class="part-heading">PART 1: How Your Customers Use the Website</h1>
+  <p><em>(Understanding what your shoppers see every day)</em></p>
+  <h2>1. Browsing &amp; Searching Products</h2>
+  <p>When a customer visits <code>https://lichtluxenaturals.org</code>, they see:</p>
+  <ul>
+  <li><strong>Top Menu:</strong> <code>HOME</code>, <code>SHOP</code>, <code>OUR STORY</code>, <code>GIFTING</code>, and <code>CONTACT</code>.
+  </li>
+  <li><strong>Search Button (Magnifying Glass icon at top right):</strong> Customers can click this and type a product name (like <em>Shea Butter</em>, <em>Coconut Oil</em>, or <em>Gift Sets</em>) to jump straight to it.
+  </li>
+  <li><strong>Product Pages:</strong> Clicking any product opens its full page with photos, price, size, ingredients, how to use it, and an <strong>Add to Bag</strong> button.
+  </li>
+  </ul>
+  <h2>2. Your Current Products &amp; Prices</h2>
+  <ol>
+  <li><strong>Pure Shea Butter</strong> (<code>250 g / 8.8 oz</code>) — <strong>£14.99</strong>
+  </li>
+  <li><strong>Pure Coconut Oil</strong> (<code>200 ml / 7.0 fl oz</code>) — <strong>£11.99</strong>
+  </li>
+  <li><strong>Luxe Body Butter</strong> (<code>250 g / 8.8 oz</code>) — <strong>£18.99</strong>
+  </li>
+  <li><strong>African Black Liquid Soap</strong> (<code>500 ml / 16.9 fl oz</code>) — <strong>£12.99</strong>
+  </li>
+  <li><strong>African Black Soap (Jar)</strong> (<code>300 g / 10.5 oz</code>) — <strong>£11.99</strong>
+  </li>
+  <li><strong>The Luxe Trio Gift Set</strong> <em>(3-Piece Set: Shea Butter + Coconut Oil + Body Butter)</em> — <strong>£39.99</strong>
+  </li>
+  <li><strong>African Black Soap Clarifying Duo</strong> <em>(500ml Liquid + 300g Jar)</em> — <strong>£21.99</strong>
+  </li>
+  <li><strong>The Complete Luxe Naturals Collection</strong> <em>(All 5 Full-Size Essentials)</em> — <strong>£59.00</strong>
+  </li>
+  </ol>
+  <h2>3. Signing In (For Customers)</h2>
+  <p>When a customer clicks <strong>Add</strong> on a product or clicks the <strong>Person icon</strong> at the top right, a Sign-In box pops up. Customers have <strong>3 easy ways</strong> to sign in:</p>
+  <ol>
+  <li><strong>Sign in with KingsChat:</strong>
+  <ul>
+  <li>Click the gold <strong>Sign in with KingsChat</strong> button.
+  </li>
+  <li><em>(Tip for customers: In the KingsChat popup window, stay on the <strong>Phone</strong> tab and enter their phone number with country code.)</em>
+  </li>
+  <li>If a customer ever has trouble with the KingsChat popup, they can click <strong><code>Or Sign In with KingsChat Handle / Phone (No Popup)</code></strong>, type their <code>@username</code>, phone, or email, and click <strong>Instant KingsChat Connect</strong>.
+  </li>
+  </ul>
+  </li>
+  <li><strong>Continue with Email:</strong> Sign up or log in using their email address and password. If they forget their password, they can click <strong>Forgot Password?</strong> to receive a 6-digit reset code by email.
+  </li>
+  <li><strong>Continue as Guest:</strong> At the very bottom of the popup when adding an item, they can click <strong>Or continue adding ... as Guest <span class="arrow">&#8594;</span></strong> if they do not want to create an account.
+  </li>
+  </ol>
+  <h2>4. How Customers Check Out &amp; Pay</h2>
+  <ol>
+  <li>Customers click <strong>SHOP NOW (Bag Icon)</strong> at the top right to open their <strong>Shopping Bag</strong>.
+  </li>
+  <li>Inside the bag, a gold bar automatically tells them how close they are to <strong>FREE Standard Delivery (£70+)</strong>.
+  </li>
+  <li>They click <strong>Proceed to Checkout</strong>, which has 2 simple steps:
+  <ul>
+  <li><strong>Step 1 (Delivery Address):</strong> They type their Name, Email, Phone Number, Street Address, City, Postcode, optional delivery notes (e.g., <em>"Leave in porch"</em>), and choose <strong>Standard (3–5 Days)</strong> or <strong>Express (1–2 Days)</strong>. Then click <strong>Continue to Payment <span class="arrow">&#8594;</span></strong>.
+  </li>
+  <li><strong>Step 2 (Payment Method):</strong> They pick either:
+  <ul>
+  <li><strong>PayPal &amp; Cards (Recommended):</strong> They can pay with a PayPal account <strong>OR</strong> click <strong>Debit or Credit Card</strong> to pay normally with Visa, Mastercard, Maestro, or Amex without needing a PayPal account.
+  </li>
+  <li><strong>Pay with Espees (ESP):</strong> They can either transfer ESP via the Espees Mobile App and enter their Espees username/reference, or launch the Espees Web Gateway.
+  </li>
+  </ul>
+  </li>
+  </ul>
+  </li>
+  <li>Once payment succeeds, a <strong>"Thank You!"</strong> screen shows their <strong>Order Number</strong>, and an automatic confirmation email is sent to them. Their order also appears immediately in your <strong>Admin Portal</strong>.
+  </li>
+  </ol>
+  <hr/>
+  <h1 class="part-heading">PART 2: How to Open &amp; Log In to Your Admin Portal</h1>
+  <p><em>(Your private control room for managing the business)</em></p>
+  <h2>Method A: Go Straight to the Admin Web Address (Fastest)</h2>
+  <ol>
+  <li>Open Chrome, Edge, or Safari on your computer or phone.
+  </li>
+  <li>Click the address bar at the top and type:  
+  <br/><strong><code>https://lichtluxenaturals.org/admin</code></strong>
+  </li>
+  <li>Press <strong>Enter</strong>.
+  </li>
+  </ol>
+  <h2>Method B: Through the Website Settings</h2>
+  <ol>
+  <li>Go to <code>https://lichtluxenaturals.org</code>.
+  </li>
+  <li>Scroll all the way down to the dark green <strong>Footer</strong> at the bottom.
+  </li>
+  <li>Under <strong>HELP</strong>, click <strong>Preferences &amp; Settings</strong>.
+  </li>
+  <li>Scroll to the bottom section called <strong>Staff &amp; Administrative Access</strong> and click <strong>Login to Admin Portal</strong>.
+  </li>
+  </ol>
+  <h2>How to Log In Once You Reach the Admin Screen</h2>
+  <p>You can sign in using <strong>either</strong> of these options:</p>
+  <ul>
+  <li><strong>Option 1 (KingsChat Admin Sign-In):</strong> Click <strong>Log In with KingsChat Connect</strong> using the owner account (<code>sharonshelke1@gmail.com</code> or <code>@sharonshelke1</code>).
+  </li>
+  <li><strong>Option 2 (Email &amp; Password):</strong> Type your Admin email/username and passcode, tick <strong>Remember this session</strong> (optional, on your personal computer only), and click <strong>Sign In to Admin Portal</strong>.  
+  <br/><em>(Default operations login if needed: <code>admin@licht.com</code> / Password: <code>admin123</code>, or click <strong>Demo One-Click Login</strong>)</em>
+  </li>
+  </ul>
+  <div class="tip-box"><strong>Tip:</strong> If you are already signed into the shop as <code>sharonshelke1@gmail.com</code> (or another Admin account), click the <strong>Person icon</strong> at the top right of the storefront and click the gold button <strong>Open Admin Operations Suite</strong> to jump straight in!</div>
+  <hr/>
+  <h1 class="part-heading">PART 3: Step-by-Step Guide to the Admin Portal</h1>
+  <p>Once logged in, you will see a <strong>Top Bar</strong> and a <strong>Left Menu</strong> with 7 sections.</p>
+  <h2>Top Bar Controls (Always Visible at the Top)</h2>
+  <ul>
+  <li><strong>STORE LIVE &amp; SYNCED:</strong> Green dot showing your website is online.
+  </li>
+  <li><strong>Sync Live DB:</strong> Click this gold-bordered button any time you want to refresh the page to pull the newest orders, stock numbers, and customers from the database.
+  </li>
+  <li><strong>+ Make / Create Admin:</strong> Shortcut button to give a staff member Admin access.
+  </li>
+  <li><strong>View Store:</strong> Switches back to the public website so you can view it like a customer.
+  </li>
+  <li><strong>Log Out:</strong> Always click this when finishing on a shared computer so nobody else can access your dashboard.
+  </li>
+  </ul>
+  <hr/>
+  <h2>Section 1: Dashboard Overview <em>(Your Daily Home Screen)</em></h2>
+  <p>This screen gives you a quick snapshot of your business:</p>
+  <ul>
+  <li><strong>Total Revenue:</strong> Total money earned (<code>£</code>).
+  </li>
+  <li><strong>Total Orders:</strong> How many orders have come in and how many are delivered.
+  </li>
+  <li><strong>Deliveries In Transit:</strong> Parcels currently with the courier vs waiting to be packed.
+  </li>
+  <li><strong>Stock Units:</strong> Total items in your stockroom (shows a yellow warning if any product is running low).
+  </li>
+  <li><strong>Recent Orders Box:</strong> Shows the 5 newest orders. Click <strong>View</strong> on any order to see full details.
+  </li>
+  <li><strong>Stock Health Box:</strong> Shows green bars for well-stocked items and orange/yellow warnings for items running low.
+  </li>
+  </ul>
+  <hr/>
+  <h2>Section 2: Orders Management <em>(Checking &amp; Packing Customer Orders)</em></h2>
+  <p>Click <strong>Orders Management</strong> in the left menu to handle all orders.</p>
+  <h3>A. Finding an Order</h3>
+  <ul>
+  <li><strong>Filter Buttons:</strong> Click <strong>ALL</strong>, <strong>PENDING</strong>, <strong>PROCESSING</strong>, <strong>DISPATCHED</strong>, or <strong>DELIVERED</strong> at the top to see only orders at that stage.
+  </li>
+  <li><strong>Search Box:</strong> Type a customer's name, phone number, or Order ID (e.g., <code>LLN-...</code>) to find an order quickly.
+  </li>
+  </ul>
+  <h3>B. Checking What to Pack &amp; Where to Ship</h3>
+  <ol>
+  <li>Find the order in the table and click the <strong>View</strong> button on the right.
+  </li>
+  <li>A popup called <strong>Order Details &amp; Packing Slip</strong> opens showing:
+  <ul>
+  <li>Customer Name, Email, Phone Number, and full <strong>Delivery Address</strong>.
+  </li>
+  <li>Exact <strong>Products &amp; Quantities</strong> to put in the box.
+  </li>
+  <li><strong>Total Paid</strong>, <strong>Courier</strong>, and <strong>Tracking Number</strong>.
+  </li>
+  <li>Any special delivery instructions left by the customer.
+  </li>
+  </ul>
+  </li>
+  <li>You can click <strong>Print Slip</strong> to print/download the packing slip to put inside the parcel.
+  </li>
+  </ol>
+  <h3>C. Updating an Order's Status (Important Daily Step!)</h3>
+  <p>As you pack and ship each order, update its status using the dropdown box in the <strong>Delivery Status</strong> column:</p>
+  <ol>
+  <li><strong>Pending</strong> <span class="arrow">&#8594;</span> Order just arrived (not packed yet).
+  </li>
+  <li><strong>Processing</strong> <span class="arrow">&#8594;</span> You are packing the items now.
+  </li>
+  <li><strong>Dispatched</strong> <span class="arrow">&#8594;</span> You handed the parcel to Royal Mail / DPD / DHL.
+  </li>
+  <li><strong>Delivered</strong> <span class="arrow">&#8594;</span> Customer received the parcel.
+  </li>
+  </ol>
+  <p><em>(Note: You can also click the red Trash Can icon on an order if it was a test order you want to remove.)</em></p>
+  <h3>D. How to Add a Phone Order Manually</h3>
+  <p>When a customer calls <code>07831082965</code> to order by phone:</p>
+  <ol>
+  <li>Click the gold <strong>+ Create Phone / Manual Order</strong> button (available on <em>Dashboard Overview</em> or <em>Orders Management</em>).
+  </li>
+  <li>Fill in the simple form:
+  <ul>
+  <li><strong>Customer Name</strong> &amp; <strong>Phone Number</strong>
+  </li>
+  <li><strong>Delivery Address</strong> (Street, City, Postcode)
+  </li>
+  <li><strong>Product Selection</strong> &amp; <strong>Quantity</strong>
+  </li>
+  <li><strong>Payment Channel</strong> (e.g., <em>Phone Order (Card Terminal)</em>, <em>Bank Transfer (BACS)</em>, <em>Espees (ESP)</em>, or <em>Cash on Delivery</em>)
+  </li>
+  <li><strong>Courier Service</strong> (<em>Royal Mail Tracked 24</em>, <em>DPD Next Day</em>, or <em>DHL Express</em>)
+  </li>
+  <li><strong>Notes for Dispatch</strong> <em>(optional)</em>
+  </li>
+  </ul>
+  </li>
+  <li>Click <strong>Submit &amp; Generate Waybill</strong>.  
+  <br/>The order is saved immediately and the product stock is automatically reduced!
+  </li>
+  </ol>
+  <hr/>
+  <h2>Section 3: Stock &amp; Inventory <em>(Keeping Track of Bottles &amp; Jars)</em></h2>
+  <p>Click <strong>Stock &amp; Inventory</strong> in the left menu.</p>
+  <p>Here you see every product, its SKU code, batch number, how many units are left (<strong>OK</strong> in green or <strong>LOW</strong> in yellow), cost price, selling price, and profit margin.</p>
+  <h3>How to Update Stock Numbers:</h3>
+  <ul>
+  <li><strong>Quick +1 or -1:</strong> On any product row, click <strong><code>+1</code></strong> or <strong><code>-1</code></strong> on the right side to adjust the stock count by 1 unit (useful if a jar was damaged or given as a sample).
+  </li>
+  <li><strong>Adding a New Batch / Restocking:</strong>
+  <ol>
+  <li>Click <strong><code>+ Restock</code></strong> on the product row (or <strong>+ Restock Inventory</strong> at the top right).
+  </li>
+  <li>Confirm the product in the dropdown list.
+  </li>
+  <li>Click a quick number button (<strong><code>+10</code></strong>, <strong><code>+25</code></strong>, <strong><code>+50</code></strong>, <strong><code>+100</code></strong>) or type the exact number of new jars/bottles you received.
+  </li>
+  <li>Click <strong>Confirm Restock</strong>.
+  </li>
+  </ol>
+  </li>
+  </ul>
+  <hr/>
+  <h2>Section 4: Deliveries &amp; Logistics <em>(Tracking Parcels)</em></h2>
+  <p>Click <strong>Deliveries &amp; Logistics</strong> in the left menu.</p>
+  <ul>
+  <li>Shows 3 counters at the top: <strong>Ready for Pickup</strong>, <strong>In Transit With Courier</strong>, and <strong>Successfully Delivered</strong>.
+  </li>
+  <li>In the <strong>Live Delivery Manifest</strong> table below, you can see every customer's address, carrier partner, and tracking number.
+  </li>
+  <li>Once a parcel arrives at the customer's door, click the gold <strong>Mark Delivered</strong> button on that row.
+  </li>
+  </ul>
+  <hr/>
+  <h2>Section 5: User Management <em>(Customers &amp; Staff Admins)</em></h2>
+  <p>Click <strong>User Management</strong> in the left menu.</p>
+  <p>Here you can see everyone who has created an account on your website, how many orders they placed, and how much they spent.</p>
+  <ul>
+  <li><strong>Filter Buttons:</strong> Click <strong>All Users</strong>, <strong>Administrators</strong>, <strong>Customers</strong>, <strong>Active</strong>, or <strong>Locked</strong> to filter the list.
+  </li>
+  <li><strong>Give a Staff Member Admin Access:</strong>
+  <ul>
+  <li><em>If they already have a customer account:</em> Find their name in the table and click <strong>Make Admin</strong>. Or click <strong>+ Make / Create Admin</strong> at the top, pick their name from the dropdown, and click <strong>Grant Administrator Role</strong>.
+  </li>
+  <li><em>If they are brand new:</em> Click <strong>+ Make / Create Admin</strong> <span class="arrow">&#8594;</span> click <strong>Create Brand New Admin</strong> <span class="arrow">&#8594;</span> type their First Name, Last Name, Email, Phone, and a Temporary Password <span class="arrow">&#8594;</span> click <strong>Create &amp; Authorize Administrator</strong>.
+  </li>
+  </ul>
+  </li>
+  <li><strong>Remove Admin Access:</strong> Click <strong>Demote</strong> next to a staff member's name to turn them back into a normal Customer. <em>(The main owner account <code>sharonshelke1@gmail.com</code> is protected and cannot be demoted or deleted.)</em>
+  </li>
+  <li><strong>Lock / Unlock an Account:</strong> Click <strong>Lock</strong> to block a problem user from signing in, or <strong>Unlock</strong> to let them back in.
+  </li>
+  </ul>
+  <hr/>
+  <h2>Section 6: Email Audit &amp; Logs <em>(Checking Emails Sent to Customers)</em></h2>
+  <p>Click <strong>Email Audit &amp; Logs</strong> in the left menu.</p>
+  <ul>
+  <li>Every time the website sends an automatic email — such as a <strong>Welcome Email</strong>, <strong>Order Receipt</strong>, <strong>Shipping Update</strong>, or <strong>Password Reset Code (OTP)</strong> — a record appears here.
+  </li>
+  <li>Check the <strong>Status</strong> column:
+  <ul>
+  <li><strong>SENT (Green):</strong> The email was delivered successfully.
+  </li>
+  <li><strong>FAILED (Red):</strong> Something blocked the email; the <strong>Diagnostics</strong> column explains why.
+  </li>
+  </ul>
+  </li>
+  <li>Use the search bar to look up a specific customer's email address if they say <em>"I didn't receive my email."</em>
+  </li>
+  </ul>
+  <hr/>
+  <h2>Section 7: Reports &amp; Analytics <em>(Sales Breakdown)</em></h2>
+  <p>Click <strong>Reports &amp; Analytics</strong> in the left menu.</p>
+  <ul>
+  <li>Shows how much of your revenue comes from the <strong>Online Web Storefront</strong>, <strong>Phone Orders</strong>, and <strong>Corporate &amp; Gifting Inquiries</strong>.
+  </li>
+  <li>Shows your <strong>Average Order Value (AOV)</strong> — the average amount customers spend per order.
+  </li>
+  <li>Click <strong>Download PDF Statement</strong> when you need a financial summary.
+  </li>
+  </ul>
+  <hr/>
+  <h1 class="part-heading">PART 4: Updating Store &amp; Espees Payment Settings</h1>
+  <p>If you ever need to change your <strong>Espees (ESP) Merchant Wallet</strong> from the test wallet to your official business wallet:</p>
+  <ol>
+  <li>Go to the public storefront (<code>https://lichtluxenaturals.org</code>).
+  </li>
+  <li>Scroll to the bottom footer and click <strong>Preferences &amp; Settings</strong> (under <strong>HELP</strong>).
+  </li>
+  <li>Look under <strong>Espees (ESP) · Loveworld Pay Settings</strong>:
+  <ul>
+  <li><strong>Espees Merchant Wallet Handle:</strong> Type your official business Espees username (currently set to test wallet <code>merchanttest01</code>).
+  </li>
+  <li><strong>Espees Developer API Key (<code>x-api-key</code>):</strong> Paste your live API key from <code>developers.espees.org</code> if you use the web redirect portal.
+  </li>
+  </ul>
+  </li>
+  <li>Click <strong>Save &amp; Close</strong> at the bottom of the popup to save.
+  </li>
+  </ol>
+  <hr/>
+  <h1 class="part-heading">PART 5: Simple Daily &amp; Weekly Checklist</h1>
+  <h3>Every Morning (Takes 2 Minutes)</h3>
+  <ol>
+  <li>Open <code>https://lichtluxenaturals.org/admin</code> and sign in.
+  </li>
+  <li>Click <strong>Sync Live DB</strong> in the top right to make sure you are looking at the newest data.
+  </li>
+  <li>Click <strong>Orders Management</strong> <span class="arrow">&#8594;</span> filter by <strong>PENDING</strong>.
+  </li>
+  <li>For each new order:
+  <ul>
+  <li>Click <strong>View</strong> to check the customer's address and items.
+  </li>
+  <li>Click <strong>Print Slip</strong> if you want a printed packing sheet.
+  </li>
+  <li>Change the status dropdown from <strong>Pending</strong> to <strong>Processing</strong>.
+  </li>
+  </ul>
+  </li>
+  </ol>
+  <h3>When Parcels Leave With the Courier</h3>
+  <ol>
+  <li>In <strong>Orders Management</strong>, change each shipped order's status dropdown from <strong>Processing</strong> to <strong>Dispatched</strong>.
+  </li>
+  <li>Once confirmed delivered, go to <strong>Deliveries &amp; Logistics</strong> and click <strong>Mark Delivered</strong>.
+  </li>
+  </ol>
+  <h3>Once a Week (Stock Check)</h3>
+  <ol>
+  <li>Click <strong>Stock &amp; Inventory</strong>.
+  </li>
+  <li>Look for any yellow <strong>LOW</strong> badges.
+  </li>
+  <li>Order or prepare fresh batches and click <strong>+ Restock</strong> as soon as new jars/bottles arrive.
+  </li>
+  </ol>
+  <hr/>
+  <h1 class="part-heading">PART 6: Quick Troubleshooting ("What If Something Goes Wrong?")</h1>
+  <table><thead><tr><th>Problem</th><th>Easy Fix</th></tr></thead><tbody><tr><td><strong>"I clicked Admin and I'm stuck on a login screen"</strong></td><td>Make sure you log in with an <strong>Administrator</strong> email (like <code>sharonshelke1@gmail.com</code>) via <strong>Log In with KingsChat Connect</strong>, or use your Admin email &amp; password.</td></tr><tr><td><strong>"I don't see a brand-new order that just came in"</strong></td><td>Click the <strong>Sync Live DB</strong> button in the top bar of the Admin Portal, or refresh your browser tab.</td></tr><tr><td><strong>"A customer says they couldn't log in with KingsChat popup"</strong></td><td>Tell them to keep the <strong>Phone</strong> tab selected in the KingsChat popup (do not switch to the <em>Username or email</em> tab), <strong>OR</strong> tell them to click <strong><code>Or Sign In with KingsChat Handle / Phone (No Popup)</code></strong> right below the KingsChat button and type their username or phone number.</td></tr><tr><td><strong>"A customer says they don't have a PayPal account"</strong></td><td>Reassure them! They can click the <strong>PayPal &amp; Cards</strong> tab and choose the black <strong>Debit or Credit Card</strong> button right underneath the yellow PayPal button to pay directly with any Visa, Mastercard, or bank card — no PayPal account required.</td></tr><tr><td><strong>"A customer says they didn't get their reset code or receipt"</strong></td><td>Ask them to check their <strong>Spam / Junk</strong> folder first. You can also check <strong>Email Audit &amp; Logs</strong> in your Admin Portal and search their email address to see if it shows <code>SENT</code>.</td></tr><tr><td><strong>"Stock numbers don't match what's on my shelf"</strong></td><td>Go to <strong>Stock &amp; Inventory</strong> and use <strong><code>+1</code></strong>, <strong><code>-1</code></strong>, or <strong><code>+ Restock</code></strong> to match the physical count on your shelf.</td></tr></tbody></table>
+
+</body>
+</html>

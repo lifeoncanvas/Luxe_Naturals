@@ -958,6 +958,7 @@ function App() {
     };
   }, [activeTab]);
   // PayPal payment state
+  const [isPreparingOrder, setIsPreparingOrder] = useState(false);
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [orderConfirmation, setOrderConfirmation] = useState(null);
 
@@ -1322,6 +1323,9 @@ function App() {
     setIsCartOpen(false);
     setCheckoutStep('address');
     setSelectedPaymentMethod('paypal');
+    isCapturingRef.current = false;
+    setIsPreparingOrder(false);
+    setPaymentProcessing(false);
     if (currentUser) {
       setShippingAddress(prev => ({
         ...prev,
@@ -1337,6 +1341,9 @@ function App() {
   };
 
   const closeCheckout = () => {
+    isCapturingRef.current = false;
+    setIsPreparingOrder(false);
+    setPaymentProcessing(false);
     setIsCheckoutOpen(false);
     try {
       if (window.history.state && window.history.state.drawer === 'checkout') {
@@ -1921,83 +1928,85 @@ function App() {
   // Create PayPal order exclusively via backend POST /api/paypal/create-order
   // Create PayPal order with guaranteed GBP currency matching the PayPalScriptProvider SDK
   const createPayPalOrder = useCallback(async (data, actions) => {
-    if (paymentProcessing) return;
-    setPaymentProcessing(true);
+    setIsPreparingOrder(true);
 
-    // 1. Try server-side order creation (with explicit currency: 'GBP')
     try {
-      const token = getAuthToken();
-      const authHeaders = {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-      };
-
-      const response = await fetch(`${API_BASE}/paypal/create-order`, {
-        method: 'POST',
-        headers: authHeaders,
-        body: JSON.stringify({
-          currency: 'GBP',
-          deliveryOption: deliveryOption,
-          shippingInfo: shippingAddress,
-          items: cart.map(item => ({
-            id: item.id,
-            quantity: item.quantity
-          }))
-        }),
-      });
-
-      if (response.ok) {
-        const orderData = await response.json();
-        // If server created order in GBP, return its order ID
-        if (orderData && orderData.id && (!orderData.currency || orderData.currency.toUpperCase() === 'GBP')) {
-          return orderData.id;
-        }
-      }
-    } catch (backendErr) {
-      console.warn('Backend PayPal order creation fallback to client actions:', backendErr?.message);
-    }
-
-    // 2. Direct client SDK action fallback (guaranteed GBP match to prevent smart button currency validation mismatch)
-    if (actions && actions.order && typeof actions.order.create === 'function') {
+      // 1. Try server-side order creation (with explicit currency: 'GBP')
       try {
-        const calculatedSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (item.quantity || 1), 0);
-        const calculatedDeliveryFee = deliveryOption === 'express' ? 9.99 : 6.99;
-        const calculatedTotal = calculatedSubtotal + calculatedDeliveryFee;
+        const token = getAuthToken();
+        const authHeaders = {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        };
 
-        const orderId = await actions.order.create({
-          intent: 'CAPTURE',
-          purchase_units: [
-            {
-              description: 'LICHT LUXE NATURALS Order — Pure Botanicals (UK)',
-              amount: {
-                currency_code: 'GBP',
-                value: calculatedTotal.toFixed(2),
-                breakdown: {
-                  item_total: {
-                    currency_code: 'GBP',
-                    value: calculatedSubtotal.toFixed(2)
-                  },
-                  shipping: {
-                    currency_code: 'GBP',
-                    value: calculatedDeliveryFee.toFixed(2)
+        const response = await fetch(`${API_BASE}/paypal/create-order`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({
+            currency: 'GBP',
+            deliveryOption: deliveryOption,
+            shippingInfo: shippingAddress,
+            items: cart.map(item => ({
+              id: item.id,
+              quantity: item.quantity
+            }))
+          }),
+        });
+
+        if (response.ok) {
+          const orderData = await response.json();
+          // If server created order in GBP, return its order ID
+          if (orderData && orderData.id && (!orderData.currency || orderData.currency.toUpperCase() === 'GBP')) {
+            return orderData.id;
+          }
+        }
+      } catch (backendErr) {
+        console.warn('Backend PayPal order creation fallback to client actions:', backendErr?.message);
+      }
+
+      // 2. Direct client SDK action fallback (guaranteed GBP match to prevent smart button currency validation mismatch)
+      if (actions && actions.order && typeof actions.order.create === 'function') {
+        try {
+          const calculatedSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (item.quantity || 1), 0);
+          const calculatedDeliveryFee = deliveryOption === 'express' ? 10.99 : (calculatedSubtotal >= 70 ? 0 : 6.99);
+          const calculatedTotal = calculatedSubtotal + calculatedDeliveryFee;
+
+          const orderId = await actions.order.create({
+            intent: 'CAPTURE',
+            purchase_units: [
+              {
+                description: 'LICHT LUXE NATURALS Order — Pure Botanicals (UK)',
+                amount: {
+                  currency_code: 'GBP',
+                  value: calculatedTotal.toFixed(2),
+                  breakdown: {
+                    item_total: {
+                      currency_code: 'GBP',
+                      value: calculatedSubtotal.toFixed(2)
+                    },
+                    shipping: {
+                      currency_code: 'GBP',
+                      value: calculatedDeliveryFee.toFixed(2)
+                    }
                   }
                 }
               }
-            }
-          ]
-        });
-        return orderId;
-      } catch (sdkErr) {
-        console.error('PayPal actions.order.create error:', sdkErr);
-        setPaymentProcessing(false);
-        showToast("We couldn't initialize your payment session. Please try again.");
-        throw sdkErr;
+            ]
+          });
+          return orderId;
+        } catch (sdkErr) {
+          console.error('PayPal actions.order.create error:', sdkErr);
+          showToast("We couldn't initialize your payment session. Please try again.");
+          throw sdkErr;
+        }
       }
-    }
 
-    setPaymentProcessing(false);
-    throw new Error('Could not initialize PayPal order in GBP.');
-  }, [cart, deliveryOption, shippingAddress, paymentProcessing]);
+      throw new Error('Could not initialize PayPal order in GBP.');
+    } finally {
+      // Always release preparing state immediately so inline Debit/Credit Card fields remain interactive!
+      setIsPreparingOrder(false);
+    }
+  }, [cart, deliveryOption, shippingAddress]);
 
   // Capture PayPal order after buyer approval
   // Idempotent, server-driven, displays server-calculated total on confirmation.
@@ -2005,6 +2014,7 @@ function App() {
     // Idempotency safeguard: if capture is already in progress, ignore duplicate clicks/invocations
     if (isCapturingRef.current) return;
     isCapturingRef.current = true;
+    setIsPreparingOrder(false);
     setPaymentProcessing(true);
 
     const orderId = data?.orderID;
@@ -2044,15 +2054,37 @@ function App() {
         console.warn('Backend capture fallback to actions.order.capture:', beErr?.message);
       }
 
-      // If backend didn't capture or returned error, fallback to direct client action
+      // If backend didn't capture or returned error, fallback to direct client action & persist via /orders/checkout
       if (!result && actions && actions.order && typeof actions.order.capture === 'function') {
         const clientCapture = await actions.order.capture();
         const calculatedSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (item.quantity || 1), 0);
-        const calculatedDeliveryFee = deliveryOption === 'express' ? 9.99 : 6.99;
+        const calculatedDeliveryFee = deliveryOption === 'express' ? 10.99 : (calculatedSubtotal >= 70 ? 0 : 6.99);
         const calculatedTotal = calculatedSubtotal + calculatedDeliveryFee;
 
+        let fallbackOrderNum = `LLN-${orderId.slice(-6).toUpperCase()}`;
+        try {
+          const persistRes = await fetch(`${API_BASE}/orders/checkout`, {
+            method: 'POST',
+            headers: authHeaders,
+            body: JSON.stringify({
+              orderNumber: fallbackOrderNum,
+              paypalOrderId: orderId,
+              shippingInfo: shippingAddress,
+              items: cart.map(item => ({ id: item.id, quantity: item.quantity })),
+              deliveryOption: deliveryOption,
+              paymentMethod: 'PAYPAL'
+            })
+          });
+          if (persistRes.ok) {
+            const persisted = await persistRes.json();
+            if (persisted?.orderNumber) fallbackOrderNum = persisted.orderNumber;
+          }
+        } catch (persistErr) {
+          console.warn('Backup order persistence note:', persistErr?.message);
+        }
+
         result = {
-          orderNumber: `LLN-${orderId.slice(-6).toUpperCase()}`,
+          orderNumber: fallbackOrderNum,
           totalAmount: calculatedTotal,
           deliveryFee: calculatedDeliveryFee,
           status: clientCapture.status || 'COMPLETED'
@@ -4498,7 +4530,10 @@ function App() {
         {/* SECURE CHECKOUT MODAL (2-STEP: DELIVERY ADDRESS & PAYMENT) */}
         {isCheckoutOpen && (
           <div className="modal-overlay" style={{ zIndex: 1000 }} onClick={closeCheckout}>
-            <div className="modal-card checkout-modal" style={{ maxWidth: '880px', width: '95%', maxHeight: '92vh', padding: '0', display: 'flex', flexDirection: 'row', overflow: 'hidden', borderRadius: '8px', boxShadow: '0 25px 60px rgba(45,58,41,0.18)' }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-card checkout-modal" style={{ maxWidth: '880px', width: '95%', maxHeight: '92vh', padding: '0', display: 'flex', flexDirection: 'row', overflow: 'hidden', borderRadius: '8px', boxShadow: '0 25px 60px rgba(45,58,41,0.18)', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
+              <button className="close-modal-btn checkout-close-btn" onClick={closeCheckout} style={{ position: 'absolute', top: '0.9rem', right: '0.9rem', zIndex: 20 }}>
+                <X size={20} />
+              </button>
 
               {/* Left Side: Order Summary */}
               <div className="checkout-summary-col" style={{ backgroundColor: '#FDFCF9', padding: '2rem', width: '42%', borderRight: '1px solid #E5DFC5', display: 'flex', flexDirection: 'column' }}>
@@ -4552,9 +4587,6 @@ function App() {
 
               {/* Right Side: Two-Step Checkout (Address & Payment) */}
               <div className="checkout-form-col" style={{ backgroundColor: '#FFFFFF', padding: '2rem 2.25rem', width: '58%', position: 'relative', overflowY: 'auto' }}>
-                <button className="close-modal-btn" onClick={closeCheckout} style={{ position: 'absolute', top: '1.25rem', right: '1.25rem' }}>
-                  <X size={20} />
-                </button>
 
                 {/* Checkout Progress Stepper */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.85rem', marginBottom: '1.75rem', marginTop: '0.5rem' }}>
@@ -4958,14 +4990,14 @@ function App() {
                             Click the yellow <strong>PayPal</strong> button below to sign in, or click <strong>Debit or Credit Card</strong> to pay directly with your bank card (Visa, Mastercard, Maestro, Amex) — <em>no PayPal account required</em>.
                           </p>
 
-                          {paymentProcessing && (
-                            <div style={{ textAlign: 'center', padding: '1rem', color: '#6E5535', fontSize: '0.9rem' }}>
-                              <div style={{ display: 'inline-block', width: '20px', height: '20px', border: '2px solid #E5DFC5', borderTopColor: '#C5A059', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginRight: '0.5rem', verticalAlign: 'middle' }}></div>
-                              Processing your payment securely...
+                          {(paymentProcessing || isPreparingOrder) && (
+                            <div style={{ textAlign: 'center', padding: '0.85rem 1rem', marginBottom: '0.75rem', backgroundColor: '#FAF6EE', border: '1px solid #E5DFC5', borderRadius: '6px', color: '#6E5535', fontSize: '0.88rem', fontWeight: 500 }}>
+                              <div style={{ display: 'inline-block', width: '18px', height: '18px', border: '2px solid #E5DFC5', borderTopColor: '#C5A059', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginRight: '0.5rem', verticalAlign: 'middle' }}></div>
+                              {paymentProcessing ? 'Completing your payment securely...' : 'Preparing secure checkout...'}
                             </div>
                           )}
 
-                          <div style={{ opacity: paymentProcessing ? 0.5 : 1, pointerEvents: paymentProcessing ? 'none' : 'auto' }}>
+                          <div style={{ opacity: paymentProcessing ? 0.55 : 1, pointerEvents: paymentProcessing ? 'none' : 'auto' }}>
                             <PayPalButtons
                               style={{
                                 layout: 'vertical',
@@ -4978,6 +5010,8 @@ function App() {
                               createOrder={createPayPalOrder}
                               onApprove={capturePayPalOrder}
                               onError={(err) => {
+                                isCapturingRef.current = false;
+                                setIsPreparingOrder(false);
                                 setPaymentProcessing(false);
                                 console.error('PayPal notice/error:', err);
                                 const msg = err?.message || String(err || '');
@@ -4986,6 +5020,8 @@ function App() {
                                 }
                               }}
                               onCancel={() => {
+                                isCapturingRef.current = false;
+                                setIsPreparingOrder(false);
                                 setPaymentProcessing(false);
                                 showToast('PayPal checkout cancelled.');
                               }}
