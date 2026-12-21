@@ -58,6 +58,16 @@ class CardFieldsErrorBoundary extends Component {
 }
 
 /**
+ * Signals parent once PayPalCardFieldsProvider actually mounts its children (i.e. isEligible() === true).
+ */
+function CardFieldsMountedDetector({ onReady }) {
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+  return null;
+}
+
+/**
  * Submit button wired to PayPalCardFields context (with UK billing address & 3DS handling).
  */
 function CardFieldsSubmitButton({
@@ -176,53 +186,46 @@ export default function PayPalCheckoutSection({
   showToast,
 }) {
   const [{ isPending, isResolved, isRejected }, dispatch] = usePayPalScriptReducer();
-  const [cardFieldsEligible, setCardFieldsEligible] = useState(null);
+  const [cardFieldsActive, setCardFieldsActive] = useState(false);
   const [cardFieldsNotice, setCardFieldsNotice] = useState('');
+  const [cardFieldsFallback, setCardFieldsFallback] = useState(false);
   const [sdkRetryCount, setSdkRetryCount] = useState(0);
+  const cardFieldsActiveRef = useRef(false);
 
-  // Probe PayPal CardFields eligibility once SDK is resolved
+  // Detect if PayPalCardFieldsProvider withheld children due to !isEligible()
   useEffect(() => {
-    if (!isResolved) {
-      if (!isPending) setCardFieldsEligible(false);
+    if (!isResolved || cardFieldsFallback) {
+      cardFieldsActiveRef.current = false;
+      setCardFieldsActive(false);
       return;
     }
-
-    if (typeof window === 'undefined' || !window.paypal?.CardFields) {
-      console.warn('[PayPal CardFields] window.paypal.CardFields missing; falling back to standard PayPalButtons.');
-      setCardFieldsEligible(false);
-      setCardFieldsNotice('Direct card form is unavailable right now. Please use PayPal or the Debit or Credit Card button below.');
-      return;
-    }
-
-    try {
-      const probe = window.paypal.CardFields({
-        createOrder: () => createOrder({ paymentSource: 'card' }),
-        onApprove: (data, actions) => onApprove(data, actions),
-        onError: (err) => console.warn('[PayPal CardFields probe] error:', err),
-      });
-      const eligible = Boolean(probe && typeof probe.isEligible === 'function' && probe.isEligible());
-      console.log('[PayPal CardFields] isEligible():', eligible);
-      setCardFieldsEligible(eligible);
-      if (!eligible) {
-        setCardFieldsNotice('Direct card fields are not eligible for this session or device. Showing standard card & PayPal checkout below.');
-      } else {
-        setCardFieldsNotice('');
+    cardFieldsActiveRef.current = false;
+    setCardFieldsActive(false);
+    const checkTimer = setTimeout(() => {
+      if (!cardFieldsActiveRef.current) {
+        console.warn('[PayPal CardFields] CardFields did not become eligible for this session; showing standard PayPal & Card buttons.');
+        setCardFieldsFallback(true);
+        setCardFieldsNotice('Direct card form is unavailable for this session/device. Please use the Debit or Credit Card button below.');
       }
-    } catch (err) {
-      console.warn('[PayPal CardFields] Eligibility check failed:', err);
-      setCardFieldsEligible(false);
-      setCardFieldsNotice('Direct card form could not initialize. Showing standard card & PayPal checkout below.');
-    }
-    // Intentionally re-run only when SDK load state or manual retry changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isResolved, isPending, sdkRetryCount]);
+    }, 1500);
+    return () => clearTimeout(checkTimer);
+  }, [isResolved, cardFieldsFallback, sdkRetryCount]);
+
+  const handleCardFieldsReady = useCallback(() => {
+    console.log('[PayPal CardFields] Provider mounted cleanly (eligible=true).');
+    cardFieldsActiveRef.current = true;
+    setCardFieldsActive(true);
+    setCardFieldsFallback(false);
+    setCardFieldsNotice('');
+  }, []);
 
   const handleRetrySdk = useCallback(() => {
     console.log('[PayPal SDK] Retrying PayPal SDK load...');
     onResetLoading();
     onClearError();
     setCardFieldsNotice('');
-    setCardFieldsEligible(null);
+    setCardFieldsActive(false);
+    setCardFieldsFallback(false);
     setSdkRetryCount((c) => c + 1);
     dispatch({
       type: DISPATCH_ACTION.RESET_OPTIONS,
@@ -231,7 +234,8 @@ export default function PayPalCheckoutSection({
   }, [dispatch, onClearError, onResetLoading, paypalInitialOptions]);
 
   const handleCardFieldsFallback = useCallback((reason) => {
-    setCardFieldsEligible(false);
+    setCardFieldsActive(false);
+    setCardFieldsFallback(true);
     setCardFieldsNotice(reason || 'Direct card form is unavailable. Please use the Debit or Credit Card button below.');
     onResetLoading();
   }, [onResetLoading]);
@@ -413,39 +417,9 @@ export default function PayPalCheckoutSection({
 
       {isResolved && (
         <>
-          {/* CASE A: Advanced Credit & Debit Card Fields are eligible */}
-          {cardFieldsEligible === true ? (
+          {/* CASE A: Direct Inline Debit / Credit Card Form FIRST (with 3D Secure) */}
+          {!cardFieldsFallback ? (
             <div>
-              <div style={{ marginBottom: '1rem' }}>
-                <PayPalButtons
-                  fundingSource={FUNDING.PAYPAL}
-                  style={{
-                    layout: 'vertical',
-                    color: 'gold',
-                    shape: 'rect',
-                    label: 'pay',
-                    height: 46,
-                    tagline: false,
-                  }}
-                  disabled={paymentProcessing}
-                  onClick={(data, actions) => {
-                    onClearError();
-                    console.log('[PayPal onClick] PayPal Wallet button clicked');
-                    return actions.resolve();
-                  }}
-                  createOrder={(data, actions) => createOrder({ ...data, paymentSource: 'paypal' }, actions)}
-                  onApprove={onApprove}
-                  onError={handleButtonError}
-                  onCancel={handleButtonCancel}
-                />
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '1rem 0', color: '#8C887B', fontSize: '0.74rem', fontWeight: 600, letterSpacing: '0.06em' }}>
-                <div style={{ flex: 1, height: '1px', backgroundColor: '#E5DFC5' }} />
-                <span>OR PAY BY DEBIT / CREDIT CARD</span>
-                <div style={{ flex: 1, height: '1px', backgroundColor: '#E5DFC5' }} />
-              </div>
-
               <CardFieldsErrorBoundary onFallback={handleCardFieldsFallback}>
                 <PayPalCardFieldsProvider
                   createOrder={() => createOrder({ paymentSource: 'card' })}
@@ -454,10 +428,11 @@ export default function PayPalCheckoutSection({
                   onCancel={handleButtonCancel}
                   style={CARD_FIELD_STYLE}
                 >
+                  <CardFieldsMountedDetector onReady={handleCardFieldsReady} />
                   <div style={{ backgroundColor: '#FAF8F4', border: '1px solid #E5DFC5', borderRadius: '8px', padding: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.75rem', color: '#2D3A29', fontSize: '0.84rem', fontWeight: 700 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.75rem', color: '#2D3A29', fontSize: '0.86rem', fontWeight: 700 }}>
                       <CreditCard size={16} color="#C5A059" />
-                      <span>Card Details (Visa, Mastercard, Amex • 3D Secure)</span>
+                      <span>Enter Debit or Credit Card Details (No PayPal Login Needed)</span>
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -512,6 +487,38 @@ export default function PayPalCheckoutSection({
                   </div>
                 </PayPalCardFieldsProvider>
               </CardFieldsErrorBoundary>
+
+              {cardFieldsActive && (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '1rem 0', color: '#8C887B', fontSize: '0.74rem', fontWeight: 600, letterSpacing: '0.06em' }}>
+                    <div style={{ flex: 1, height: '1px', backgroundColor: '#E5DFC5' }} />
+                    <span>OR PAY WITH PAYPAL WALLET</span>
+                    <div style={{ flex: 1, height: '1px', backgroundColor: '#E5DFC5' }} />
+                  </div>
+
+                  <PayPalButtons
+                    fundingSource={FUNDING.PAYPAL}
+                    style={{
+                      layout: 'vertical',
+                      color: 'gold',
+                      shape: 'rect',
+                      label: 'pay',
+                      height: 46,
+                      tagline: false,
+                    }}
+                    disabled={paymentProcessing}
+                    onClick={(data, actions) => {
+                      onClearError();
+                      console.log('[PayPal onClick] PayPal Wallet button clicked');
+                      return actions.resolve();
+                    }}
+                    createOrder={(data, actions) => createOrder({ ...data, paymentSource: 'paypal' }, actions)}
+                    onApprove={onApprove}
+                    onError={handleButtonError}
+                    onCancel={handleButtonCancel}
+                  />
+                </>
+              )}
             </div>
           ) : (
             /* CASE B: Fallback to Standard PayPal Buttons (PayPal + Debit/Credit Card button) */
