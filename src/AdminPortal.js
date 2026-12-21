@@ -30,6 +30,7 @@ import {
   Trash2,
   LogOut,
   Phone,
+  CreditCard,
 } from 'lucide-react';
 import './AdminPortal.css';
 
@@ -207,6 +208,11 @@ export default function AdminPortal({
   const [emailLogs, setEmailLogs] = useState([]);
   const [emailSearchQuery, setEmailSearchQuery] = useState('');
   const [emailStatusFilter, setEmailStatusFilter] = useState('all');
+
+  // Payment Transactions Audit State (All attempts: SUCCESS, FAILED, CANCELLED, TIMEOUT, INITIATED)
+  const [paymentTransactions, setPaymentTransactions] = useState([]);
+  const [txSearchQuery, setTxSearchQuery] = useState('');
+  const [txStatusFilter, setTxStatusFilter] = useState('all');
 
   const [promoteMode, setPromoteMode] = useState('promote'); // 'promote' | 'create'
   const [promoteEmail, setPromoteEmail] = useState('');
@@ -424,6 +430,19 @@ export default function AdminPortal({
         }
       } catch (eErr) {
         console.warn('Email logs fetch error:', eErr);
+      }
+
+      // 5. Fetch All Payment Transactions (Success, Failed, Cancelled, Timeout, Initiated)
+      try {
+        const txRes = await fetch(`${API_BASE}/admin/transactions`, { headers: authHeaders });
+        if (txRes.ok) {
+          const txData = await txRes.json();
+          if (Array.isArray(txData)) {
+            setPaymentTransactions(txData);
+          }
+        }
+      } catch (txErr) {
+        console.warn('Payment transactions fetch error:', txErr);
       }
     } catch (err) {
       console.warn('Backend sync error:', err);
@@ -1047,6 +1066,28 @@ export default function AdminPortal({
                 </div>
                 <span className="admin-nav-badge" style={{ backgroundColor: '#C5A059', color: '#161D15', fontWeight: 700 }}>
                   {emailLogs.length}
+                </span>
+              </button>
+            </li>
+
+            <li>
+              <button 
+                className={`admin-nav-item ${activeAdminTab === 'transactions' ? 'active' : ''}`}
+                onClick={() => { setActiveAdminTab('transactions'); setSearchQuery(''); }}
+              >
+                <div className="admin-nav-item-content">
+                  <CreditCard size={17} color={activeAdminTab === 'transactions' ? '#C5A059' : '#A0A89F'} />
+                  <span>Payment Transactions</span>
+                </div>
+                <span
+                  className="admin-nav-badge"
+                  style={{
+                    backgroundColor: paymentTransactions.some(t => t.status === 'FAILED' || t.status === 'TIMEOUT') ? '#FF6B6B' : '#C5A059',
+                    color: '#161D15',
+                    fontWeight: 700
+                  }}
+                >
+                  {paymentTransactions.length}
                 </span>
               </button>
             </li>
@@ -2490,6 +2531,292 @@ export default function AdminPortal({
                           <div style={{ fontSize: '1rem', fontWeight: 600, color: '#FAF7F2' }}>No Email Records Found</div>
                           <div style={{ fontSize: '0.85rem', marginTop: '0.25rem' }}>
                             Outgoing emails triggered by customer registration, forgot password, or orders will appear here automatically.
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* TAB 8: ALL PAYMENT TRANSACTIONS (SUCCESS, FAILED, CANCELLED, TIMEOUT)      */}
+          {/* ========================================================================= */}
+          {activeAdminTab === 'transactions' && (
+            <div className="admin-tab-content animate-fade-in">
+              <div className="admin-page-header">
+                <div>
+                  <h1 className="admin-page-title">Payment Transactions Ledger</h1>
+                  <p className="admin-page-sub">
+                    Every payment attempt across Card (3DS), PayPal Wallet, and Espees — including succeeded, failed, cancelled, timed out, and initiated checkouts.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  <button
+                    className="admin-btn admin-btn-outline"
+                    onClick={fetchLiveAdminData}
+                    disabled={isRefreshing}
+                    title="Refresh Payment Transactions"
+                  >
+                    <RefreshCw size={14} className={isRefreshing ? 'admin-spin' : ''} />
+                    <span>Sync Transactions</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* KPI CARDS */}
+              <div className="admin-kpi-grid" style={{ marginBottom: '1.75rem' }}>
+                <div className="admin-kpi-card">
+                  <div className="admin-kpi-header">
+                    <span className="admin-kpi-label">Total Attempts</span>
+                    <CreditCard size={18} color="#C5A059" />
+                  </div>
+                  <div className="admin-kpi-value">{paymentTransactions.length}</div>
+                  <div className="admin-kpi-sub">All recorded checkout events</div>
+                </div>
+
+                <div className="admin-kpi-card">
+                  <div className="admin-kpi-header">
+                    <span className="admin-kpi-label">Succeeded</span>
+                    <CheckCircle2 size={18} color="#4AB97A" />
+                  </div>
+                  <div className="admin-kpi-value" style={{ color: '#4AB97A' }}>
+                    {paymentTransactions.filter(t => t.status === 'SUCCESS').length}
+                  </div>
+                  <div className="admin-kpi-sub">
+                    £{paymentTransactions
+                      .filter(t => t.status === 'SUCCESS' && (t.currency || 'GBP') === 'GBP')
+                      .reduce((s, t) => s + Number(t.amount || 0), 0)
+                      .toFixed(2)} captured
+                  </div>
+                </div>
+
+                <div className="admin-kpi-card">
+                  <div className="admin-kpi-header">
+                    <span className="admin-kpi-label">Failed / Declined</span>
+                    <AlertTriangle size={18} color="#FF6B6B" />
+                  </div>
+                  <div className="admin-kpi-value" style={{ color: '#FF6B6B' }}>
+                    {paymentTransactions.filter(t => t.status === 'FAILED').length}
+                  </div>
+                  <div className="admin-kpi-sub">Card declines, 3DS & API errors</div>
+                </div>
+
+                <div className="admin-kpi-card">
+                  <div className="admin-kpi-header">
+                    <span className="admin-kpi-label">Cancelled / Timed Out / Pending</span>
+                    <Clock size={18} color="#F0B34E" />
+                  </div>
+                  <div className="admin-kpi-value" style={{ color: '#F0B34E' }}>
+                    {paymentTransactions.filter(t => t.status !== 'SUCCESS' && t.status !== 'FAILED').length}
+                  </div>
+                  <div className="admin-kpi-sub">Abandoned, timed out, or in progress</div>
+                </div>
+              </div>
+
+              {/* FILTER BAR */}
+              <div className="admin-filter-bar" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1.5rem', backgroundColor: '#1A2118', padding: '1rem 1.25rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <div style={{ flex: 1, minWidth: '240px', position: 'relative' }}>
+                  <Search size={15} color="#A0A89F" style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)' }} />
+                  <input
+                    type="text"
+                    placeholder="Search PayPal ID, order #, customer, email, method, or error..."
+                    value={txSearchQuery}
+                    onChange={(e) => setTxSearchQuery(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '0.6rem 0.85rem 0.6rem 2.4rem',
+                      backgroundColor: '#121711',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      borderRadius: '6px',
+                      color: '#FAF7F2',
+                      fontSize: '0.85rem'
+                    }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                  {['all', 'SUCCESS', 'FAILED', 'CANCELLED', 'TIMEOUT', 'INITIATED'].map(st => (
+                    <button
+                      key={st}
+                      onClick={() => setTxStatusFilter(st)}
+                      style={{
+                        padding: '0.42rem 0.78rem',
+                        borderRadius: '6px',
+                        border: '1px solid',
+                        borderColor: txStatusFilter === st ? '#C5A059' : 'rgba(255,255,255,0.1)',
+                        backgroundColor: txStatusFilter === st ? 'rgba(197, 160, 89, 0.15)' : 'transparent',
+                        color: txStatusFilter === st ? '#C5A059' : '#A0A89F',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em'
+                      }}
+                    >
+                      {st === 'all' ? 'All' : st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* TRANSACTIONS TABLE */}
+              <div className="admin-table-container">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Transaction / Gateway Ref</th>
+                      <th>Customer</th>
+                      <th>Method</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th>Details & Diagnostics</th>
+                      <th style={{ textAlign: 'right' }}>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paymentTransactions
+                      .filter(tx => {
+                        const q = txSearchQuery.toLowerCase();
+                        const matchQ = !q ||
+                          (tx.transactionRef || '').toLowerCase().includes(q) ||
+                          (tx.paypalOrderId || '').toLowerCase().includes(q) ||
+                          (tx.orderNumber || '').toLowerCase().includes(q) ||
+                          (tx.customerName || '').toLowerCase().includes(q) ||
+                          (tx.customerEmail || '').toLowerCase().includes(q) ||
+                          (tx.paymentMethod || '').toLowerCase().includes(q) ||
+                          (tx.errorMessage || '').toLowerCase().includes(q);
+                        const matchStatus = txStatusFilter === 'all' || tx.status === txStatusFilter;
+                        return matchQ && matchStatus;
+                      })
+                      .map(tx => {
+                        const st = tx.status || 'INITIATED';
+                        let badgeBg = 'rgba(197, 160, 89, 0.16)';
+                        let badgeColor = '#C5A059';
+                        if (st === 'SUCCESS') {
+                          badgeBg = 'rgba(74, 185, 122, 0.16)';
+                          badgeColor = '#4AB97A';
+                        } else if (st === 'FAILED') {
+                          badgeBg = 'rgba(255, 107, 107, 0.16)';
+                          badgeColor = '#FF6B6B';
+                        } else if (st === 'TIMEOUT') {
+                          badgeBg = 'rgba(240, 179, 78, 0.16)';
+                          badgeColor = '#F0B34E';
+                        } else if (st === 'CANCELLED') {
+                          badgeBg = 'rgba(160, 168, 159, 0.16)';
+                          badgeColor = '#A0A89F';
+                        } else if (st === 'PROCESSING') {
+                          badgeBg = 'rgba(104, 178, 255, 0.16)';
+                          badgeColor = '#68B2FF';
+                        }
+
+                        const cur = (tx.currency || 'GBP').toUpperCase();
+                        const amountDisplay = tx.amount != null
+                          ? (cur === 'ESP' ? `${Number(tx.amount).toFixed(2)} ESP` : `£${Number(tx.amount).toFixed(2)}`)
+                          : '—';
+
+                        return (
+                          <tr key={tx.id}>
+                            <td>
+                              <div style={{ color: '#FAF7F2', fontWeight: 700, fontSize: '0.82rem', fontFamily: 'monospace' }}>
+                                {tx.transactionRef}
+                              </div>
+                              {tx.paypalOrderId && (
+                                <div style={{ color: '#A0A89F', fontSize: '0.73rem', fontFamily: 'monospace' }}>
+                                  Gateway: {tx.paypalOrderId}
+                                </div>
+                              )}
+                              {tx.orderNumber && (
+                                <div style={{ color: '#C5A059', fontSize: '0.74rem', fontWeight: 600 }}>
+                                  Order: #{tx.orderNumber}
+                                </div>
+                              )}
+                            </td>
+
+                            <td>
+                              <div style={{ color: '#FAF7F2', fontWeight: 600, fontSize: '0.84rem' }}>
+                                {tx.customerName || 'Guest Checkout'}
+                              </div>
+                              {tx.customerEmail && (
+                                <div style={{ color: '#A0A89F', fontSize: '0.75rem' }}>{tx.customerEmail}</div>
+                              )}
+                              {tx.customerPhone && (
+                                <div style={{ color: '#8A9488', fontSize: '0.72rem' }}>{tx.customerPhone}</div>
+                              )}
+                            </td>
+
+                            <td>
+                              <div style={{ color: '#D6DDD3', fontWeight: 600, fontSize: '0.82rem' }}>
+                                {tx.paymentMethod || tx.paymentProvider}
+                              </div>
+                              {tx.deliveryOption && (
+                                <div style={{ color: '#8A9488', fontSize: '0.72rem', textTransform: 'capitalize' }}>
+                                  {tx.deliveryOption} delivery
+                                </div>
+                              )}
+                            </td>
+
+                            <td style={{ color: '#FAF7F2', fontWeight: 700, fontSize: '0.88rem', whiteSpace: 'nowrap' }}>
+                              {amountDisplay}
+                            </td>
+
+                            <td>
+                              <span style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.35rem',
+                                backgroundColor: badgeBg,
+                                color: badgeColor,
+                                padding: '0.25rem 0.65rem',
+                                borderRadius: '4px',
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                letterSpacing: '0.04em'
+                              }}>
+                                {st}
+                              </span>
+                            </td>
+
+                            <td style={{ maxWidth: '300px', fontSize: '0.77rem' }}>
+                              {tx.errorMessage ? (
+                                <div style={{ color: '#FF9E9E', wordBreak: 'break-word' }} title={tx.errorMessage}>
+                                  {tx.errorMessage}
+                                </div>
+                              ) : (
+                                <div style={{ color: '#8A9488' }}>
+                                  {tx.gatewayStatus || 'Processed'}
+                                </div>
+                              )}
+                              {tx.threeDsResult && (
+                                <div style={{ color: '#C5A059', fontSize: '0.71rem', marginTop: '0.15rem' }}>
+                                  3DS: {tx.threeDsResult}
+                                </div>
+                              )}
+                              {tx.itemsSummary && (
+                                <div style={{ color: '#A0A89F', fontSize: '0.71rem', marginTop: '0.15rem' }}>
+                                  {tx.itemsSummary}
+                                </div>
+                              )}
+                            </td>
+
+                            <td style={{ textAlign: 'right', color: '#8A9488', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+                              {tx.createdAt
+                                ? new Date(tx.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                                : 'Recent'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+
+                    {paymentTransactions.length === 0 && (
+                      <tr>
+                        <td colSpan={7} style={{ textAlign: 'center', padding: '3rem 1rem', color: '#8A9488' }}>
+                          <CreditCard size={32} color="#C5A059" style={{ opacity: 0.5, marginBottom: '0.75rem' }} />
+                          <div style={{ fontSize: '1rem', fontWeight: 600, color: '#FAF7F2' }}>No Payment Transactions Yet</div>
+                          <div style={{ fontSize: '0.85rem', marginTop: '0.25rem' }}>
+                            Every checkout attempt (succeeded, failed, cancelled, or timed out) will appear here automatically.
                           </div>
                         </td>
                       </tr>

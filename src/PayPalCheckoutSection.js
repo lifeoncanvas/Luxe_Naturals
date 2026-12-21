@@ -78,6 +78,7 @@ function CardFieldsSubmitButton({
   onStartSubmit,
   onResetLoading,
   onSetError,
+  onReportEvent,
 }) {
   const { cardFieldsForm } = usePayPalCardFields();
   const [submitting, setSubmitting] = useState(false);
@@ -107,7 +108,11 @@ function CardFieldsSubmitButton({
       console.error('[PayPal CardFields] Submit exceeded 30s timeout; resetting loading state.');
       setSubmitting(false);
       onResetLoading();
-      onSetError('Card payment timed out after 30 seconds. You have not been charged — please try again.');
+      const tMsg = 'Card payment timed out after 30 seconds. You have not been charged — please try again.';
+      onSetError(tMsg);
+      if (typeof onReportEvent === 'function') {
+        onReportEvent({ status: 'TIMEOUT', paymentSource: 'card', gatewayStatus: 'CARD_30S_TIMEOUT', errorMessage: tMsg });
+      }
     }, 30000);
 
     try {
@@ -129,6 +134,14 @@ function CardFieldsSubmitButton({
         : 'We could not process your card payment. You have not been charged — please check your details and try again.';
       onSetError(userMsg);
       onResetLoading();
+      if (typeof onReportEvent === 'function') {
+        onReportEvent({
+          status: 'FAILED',
+          paymentSource: 'card',
+          gatewayStatus: 'CARD_SUBMIT_ERROR',
+          errorMessage: rawMsg || userMsg,
+        });
+      }
     } finally {
       if (submitTimerRef.current) {
         clearTimeout(submitTimerRef.current);
@@ -183,6 +196,7 @@ export default function PayPalCheckoutSection({
   onResetLoading,
   createOrder,
   onApprove,
+  onReportEvent,
   showToast,
 }) {
   const [{ isPending, isResolved, isRejected }, dispatch] = usePayPalScriptReducer();
@@ -253,11 +267,21 @@ export default function PayPalCheckoutSection({
       const threeDsMsg = '3D Secure card verification failed. You have not been charged — please verify with your bank or try another card.';
       onSetError(threeDsMsg);
       showToast(threeDsMsg);
+      if (typeof onReportEvent === 'function') {
+        onReportEvent({
+          paypalOrderId: data?.orderID || null,
+          status: 'FAILED',
+          paymentSource: 'card',
+          gatewayStatus: '3DS_REJECTED',
+          threeDsResult: data.liabilityShift,
+          errorMessage: threeDsMsg,
+        });
+      }
       return;
     }
 
     await onApprove({ ...data, paymentSource: 'card' }, actions);
-  }, [onApprove, onResetLoading, onSetError, showToast]);
+  }, [onApprove, onReportEvent, onResetLoading, onSetError, showToast]);
 
   const handleButtonError = useCallback((err) => {
     console.error('❌ [PayPal onError] SDK error callback:', err);
@@ -267,14 +291,31 @@ export default function PayPalCheckoutSection({
       const friendlyMsg = "We couldn't complete your payment. You have not been charged. Please try again.";
       onSetError(friendlyMsg);
       showToast(friendlyMsg);
+      if (typeof onReportEvent === 'function') {
+        onReportEvent({
+          status: 'FAILED',
+          paymentSource: !cardFieldsFallback ? 'card' : 'paypal',
+          gatewayStatus: 'PAYPAL_SDK_ERROR',
+          errorMessage: msg || friendlyMsg,
+        });
+      }
     }
-  }, [onResetLoading, onSetError, showToast]);
+  }, [cardFieldsFallback, onReportEvent, onResetLoading, onSetError, showToast]);
 
   const handleButtonCancel = useCallback((data) => {
     console.warn('[PayPal onCancel] Buyer cancelled checkout:', data);
     onResetLoading();
     showToast('Checkout cancelled. You have not been charged.');
-  }, [onResetLoading, showToast]);
+    if (typeof onReportEvent === 'function') {
+      onReportEvent({
+        paypalOrderId: data?.orderID || null,
+        status: 'CANCELLED',
+        paymentSource: data?.paymentSource || (!cardFieldsFallback ? 'card' : 'paypal'),
+        gatewayStatus: 'BUYER_CANCELLED',
+        errorMessage: 'Customer cancelled payment before completion.',
+      });
+    }
+  }, [cardFieldsFallback, onReportEvent, onResetLoading, showToast]);
 
   // Guard: Missing REACT_APP_PAYPAL_CLIENT_ID env variable
   if (!paypalClientId) {
@@ -483,6 +524,7 @@ export default function PayPalCheckoutSection({
                       onStartSubmit={onStartSubmit}
                       onResetLoading={onResetLoading}
                       onSetError={onSetError}
+                      onReportEvent={onReportEvent}
                     />
                   </div>
                 </PayPalCardFieldsProvider>

@@ -666,6 +666,7 @@ function AppContent() {
   };
 
   const isCapturingRef = useRef(false);
+  const lastPaypalOrderIdRef = useRef(null);
   const [serverQuote, setServerQuote] = useState(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -980,6 +981,37 @@ function AppContent() {
     });
   }, []);
 
+  // Best-effort reporter so client-side card errors, 3DS rejections, cancellations & timeouts show in Admin Portal
+  const reportPaymentEvent = useCallback((eventData = {}) => {
+    try {
+      const calcSubtotalPence = cart.reduce((sum, item) => sum + toPence(item.price) * (Number(item.quantity) || 1), 0);
+      const calcDeliveryPence = deliveryOption === 'express' ? 1099 : (calcSubtotalPence >= 7000 ? 0 : 699);
+      const amountStr = eventData.amount || (cart.length > 0 ? penceToStr(calcSubtotalPence + calcDeliveryPence) : null);
+      const itemsSummary = eventData.itemsSummary || (cart.length > 0
+        ? cart.map(i => `${i.quantity || 1}x ${i.name}`).join(', ')
+        : null);
+
+      fetch(`${API_BASE}/paypal/transaction-event`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paypalOrderId: eventData.paypalOrderId || lastPaypalOrderIdRef.current || null,
+          status: eventData.status || 'FAILED',
+          paymentSource: eventData.paymentSource || 'card',
+          paymentMethod: eventData.paymentMethod || (eventData.paymentSource === 'card' ? 'Card (PayPal 3DS)' : 'PayPal'),
+          amount: amountStr,
+          currency: eventData.currency || 'GBP',
+          gatewayStatus: eventData.gatewayStatus || eventData.status || 'CLIENT_EVENT',
+          threeDsResult: eventData.threeDsResult || null,
+          errorMessage: eventData.errorMessage || null,
+          deliveryOption: deliveryOption,
+          itemsSummary: itemsSummary,
+          shippingInfo: shippingAddress
+        })
+      }).catch(() => {});
+    } catch (_) {}
+  }, [cart, deliveryOption, shippingAddress]);
+
   // 30-second safety watchdog: guarantees spinner never gets stuck indefinitely
   useEffect(() => {
     if (!isPreparingOrder && !paymentProcessing) return;
@@ -991,10 +1023,15 @@ function AppContent() {
       const timeoutMsg = 'Payment request timed out after 30 seconds. You have not been charged — please try again.';
       setPaymentError(timeoutMsg);
       setToastMessage(timeoutMsg);
+      reportPaymentEvent({
+        status: 'TIMEOUT',
+        gatewayStatus: 'WATCHDOG_30S_TIMEOUT',
+        errorMessage: timeoutMsg
+      });
       setTimeout(() => setToastMessage(null), 5000);
     }, 30000);
     return () => clearTimeout(watchdog);
-  }, [isPreparingOrder, paymentProcessing]);
+  }, [isPreparingOrder, paymentProcessing, reportPaymentEvent]);
 
   // Contact Form State
   const [contactForm, setContactForm] = useState({
@@ -2055,6 +2092,7 @@ function AppContent() {
       }
 
       console.log('[PayPal createOrder] Valid server PayPal order ID:', validOrderId);
+      lastPaypalOrderIdRef.current = validOrderId;
       return validOrderId;
     } catch (err) {
       clearTimeout(timeoutId);
@@ -2063,18 +2101,30 @@ function AppContent() {
         const timeoutMsg = 'Payment setup timed out after 30 seconds. You have not been charged — please try again.';
         setPaymentError(timeoutMsg);
         showToast(timeoutMsg);
+        reportPaymentEvent({
+          status: 'TIMEOUT',
+          paymentSource: paymentSource,
+          gatewayStatus: 'CREATE_ORDER_TIMEOUT',
+          errorMessage: timeoutMsg
+        });
         throw new Error(timeoutMsg);
       }
       console.error('[PayPal createOrder] Order creation error:', err?.message || err);
       const fallbackErrMsg = "We couldn't reach the payment server. You have not been charged — please try again.";
       setPaymentError((prev) => prev || fallbackErrMsg);
+      reportPaymentEvent({
+        status: 'FAILED',
+        paymentSource: paymentSource,
+        gatewayStatus: 'CREATE_ORDER_ERROR',
+        errorMessage: err?.message || fallbackErrMsg
+      });
       throw err;
     } finally {
       clearTimeout(timeoutId);
       // Always release preparing & card submit state if createOrder returns/throws before onApprove
       setIsPreparingOrder(false);
     }
-  }, [cart, deliveryOption, shippingAddress]);
+  }, [cart, deliveryOption, shippingAddress, reportPaymentEvent]);
 
   // Capture PayPal order after buyer approval (PayPal Wallet or 3D Secure CardFields)
   // Idempotent, strictly server-driven, 30s timeout protected, resets loading in every path.
@@ -2102,8 +2152,15 @@ function AppContent() {
       const errMsg = "We couldn't verify your PayPal order ID. You have not been charged. Please try again.";
       setPaymentError(errMsg);
       showToast(errMsg);
+      reportPaymentEvent({
+        status: 'FAILED',
+        paymentSource: data?.paymentSource || 'paypal',
+        gatewayStatus: 'MISSING_ORDER_ID',
+        errorMessage: errMsg
+      });
       return;
     }
+    lastPaypalOrderIdRef.current = orderId;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
@@ -2213,6 +2270,7 @@ function AppContent() {
       } catch (_) { }
 
       setIsCheckoutOpen(false);
+      lastPaypalOrderIdRef.current = null;
       setCart([]);
       setOrderConfirmation({
         orderNumber: serverOrderNumber,
@@ -2242,7 +2300,7 @@ function AppContent() {
       setIsPreparingOrder(false);
       setPaymentProcessing(false);
     }
-  }, [cart, cartTotal, cartSubtotal, deliveryOption, deliveryFee, shippingAddress, currentUser]);
+  }, [cart, cartTotal, cartSubtotal, deliveryOption, deliveryFee, shippingAddress, currentUser, reportPaymentEvent]);
 
   // Helper to determine administrator authorization
   const isAdmin = Boolean(
@@ -5069,6 +5127,7 @@ function AppContent() {
                           }}
                           createOrder={createPayPalOrder}
                           onApprove={capturePayPalOrder}
+                          onReportEvent={reportPaymentEvent}
                           showToast={showToast}
                         />
                       )}
