@@ -111,7 +111,7 @@ export const DEFAULT_INVENTORY = [
     productId: 'african-black-soap-jar',
     variantId: 'african-black-soap-jar',
     name: 'African Black Soap (Jar)',
-    variant: 'Traditional Jar (300g)',
+    variant: 'Traditional Jar (300 ml / 10.1 fl oz)',
     category: 'Cleansers & Soaps',
     batchNo: 'LN-AB-300J',
     mfgDate: '10/2026',
@@ -259,9 +259,9 @@ export const DEFAULT_INVENTORY = [
   },
   {
     sku: 'LN-SKU-BSB300',
-    productId: 'black-soap-300g',
-    name: 'Black Soap Bar (300g)',
-    variant: '300 g / 10.5 oz',
+    productId: 'black-soap-300ml',
+    name: 'Black Soap Bar (300ml)',
+    variant: '300 ml / 10.1 fl oz',
     category: 'Cleansers & Soaps',
     batchNo: 'LN-BSB-300F',
     mfgDate: '12/2026',
@@ -270,7 +270,7 @@ export const DEFAULT_INVENTORY = [
     minThreshold: 20,
     unitCost: 3.80,
     price: 8.00,
-    image: '/black_soap_bar_300g.jpg'
+    image: '/black_soap_bar_300ml.jpg'
   },
   {
     sku: 'LN-SKU-HGO100',
@@ -289,9 +289,9 @@ export const DEFAULT_INVENTORY = [
   },
   {
     sku: 'LN-SKU-AHB300',
-    productId: 'ayurvedic-hair-butter-300g',
-    name: 'Ayurvedic Hair Butter (300g)',
-    variant: '300 g / 10.58 oz',
+    productId: 'ayurvedic-hair-butter-300ml',
+    name: 'Ayurvedic Hair Butter (300ml)',
+    variant: '300 ml / 10.1 fl oz',
     category: 'Haircare Collection',
     batchNo: 'LN-AHB-300F',
     mfgDate: '12/2026',
@@ -300,7 +300,7 @@ export const DEFAULT_INVENTORY = [
     minThreshold: 15,
     unitCost: 2.90,
     price: 6.00,
-    image: '/ayurvedic_hair_butter_300g.jpg'
+    image: '/ayurvedic_hair_butter_300ml.jpg'
   },
   {
     sku: 'LN-SKU-NSH250',

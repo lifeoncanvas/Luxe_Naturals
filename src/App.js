@@ -232,12 +232,12 @@ const PRODUCTS = [
     tagline: 'Deep cleansing • Purifying • Natural glow.',
     subtitle: 'Deep Cleansing • Purifying • Natural Glow (Face & Body)',
     price: 11.99,
-    volume: '300 g / 10.5 oz',
+    volume: '300 ml / 10.1 fl oz',
     rating: '5.0',
     reviewsCount: 136,
     image: '/african_black_soap_jar.jpg',
-    shortDescription: 'Our African Black Soap is a traditional natural cleanser made from plantain skins, cocoa pod ash and natural botanicals. Hand-packed in a 300g jar, it gently cleanses, clears blemishes and leaves skin glowing.',
-    description: 'Our African Black Soap is a traditional natural cleanser made from plantain skins, cocoa pod ash and natural botanicals. Hand-packed in a 300g jar, it gently cleanses, removes dirt and excess oil, helps clear blemishes and leaves the skin fresh, smooth and healthy. Suitable for daily use on face and body across all skin types.',
+    shortDescription: 'Our African Black Soap is a traditional natural cleanser made from plantain skins, cocoa pod ash and natural botanicals. Hand-packed in a 300ml jar, it gently cleanses, clears blemishes and leaves skin glowing.',
+    description: 'Our African Black Soap is a traditional natural cleanser made from plantain skins, cocoa pod ash and natural botanicals. Hand-packed in a 300ml jar, it gently cleanses, removes dirt and excess oil, helps clear blemishes and leaves the skin fresh, smooth and healthy. Suitable for daily use on face and body across all skin types.',
     ingredients: 'Plantain Skins, Cocoa Pod Ash, Palm Kernel Oil, Coconut Oil, Shea Butter, Water, Natural Botanicals (e.g. Neem, Camwood, Aloe Vera, etc.).',
     benefits: [
       'Deeply cleanses and purifies the skin',
@@ -314,7 +314,7 @@ const PRODUCTS = [
     isCombo: true,
     category: 'combos',
     image: '/licht_luxe_all_five_products_water.png',
-    shortDescription: 'Experience the complete head-to-toe botanical luxury collection featuring all 5 essentials: Pure Shea Butter (350ml), Pure Coconut Oil (200ml), Luxe Body Butter (300ml), African Black Liquid Soap (500ml), and African Black Soap (300g).',
+    shortDescription: 'Experience the complete head-to-toe botanical luxury collection featuring all 5 essentials: Pure Shea Butter (350ml), Pure Coconut Oil (200ml), Luxe Body Butter (300ml), African Black Liquid Soap (500ml), and African Black Soap (300ml).',
     description: 'Experience the goodness of nature with our complete skincare collection. This exclusive bundle brings together five carefully selected skincare essentials to cleanse, moisturise, soften and nourish your skin.\n\nFrom rich shea butter to luxurious body butter and traditional African black soap, everything you need for your daily skincare routine is in one bundle.\n\nGive your skin the natural care it deserves. Handcrafted with love and from LOVEWORLD.',
     includedItems: [
       {
@@ -343,16 +343,16 @@ const PRODUCTS = [
       },
       {
         name: 'African Black Soap',
-        size: '300 g / 10.5 oz',
+        size: '300 ml / 10.1 fl oz',
         price: 11.99,
-        desc: 'A traditional cleansing bar for face and body.'
+        desc: 'A traditional cleansing formula for face and body.'
       }
     ],
     benefits: [
       'All 5 signature essentials together in one beautiful collection',
       'Complete daily routine: Cleanse, Moisturise, Soften and Nourish',
       'Individual Total: £70.95 — Special Bundle Price: £59.00 (Save £11.95)',
-      'Includes Pure Shea Butter (350ml), Coconut Oil (200ml), Body Butter (300ml), Black Liquid Soap (500ml) & Black Soap (300g)',
+      'Includes Pure Shea Butter (350ml), Coconut Oil (200ml), Body Butter (300ml), Black Liquid Soap (500ml) & Black Soap (300ml)',
       '100% natural ingredients & deep moisturisation for healthy, glowing skin',
       'Handcrafted with love and from LOVEWORLD'
     ],
@@ -381,19 +381,19 @@ const PRODUCTS = [
     isCombo: true,
     name: 'African Black Soap Clarifying Duo',
     tagline: 'Deep Cleansing & Purifying Clarifying Ritual',
-    subtitle: 'African Black Liquid Soap (500ml) + Traditional Soap Jar (300g)',
+    subtitle: 'African Black Liquid Soap (500ml) + Traditional Soap Jar (300ml)',
     price: 21.99,
     originalPrice: 24.98,
     badge: '★ PURIFYING DUO COMBO · SAVE £2.99',
-    volume: '500ml Liquid + 300g Jar Duo Set',
+    volume: '500ml Liquid + 300ml Jar Duo Set',
     rating: '5.0',
     reviewsCount: 112,
     image: '/african_black_soap_duo_combo.jpg',
-    shortDescription: 'The ultimate clarifying duo: our 500ml liquid dispenser for daily gentle body cleansing and our 300g traditional jar for deep face & blemish purifying.',
-    description: 'Experience the complete clarifying ritual with both liquid and traditional forms of authentic African Black Soap. The 500ml liquid soap pump offers convenient, gentle daily cleansing for shower and bath, while the 300g traditional hand-packed jar provides an intensive weekly detoxifying treatment for acne, blemishes, and congested pores.\n\nHandcrafted with natural plantain skin ash, cocoa pod ash, and pure shea butter.',
+    shortDescription: 'The ultimate clarifying duo: our 500ml liquid dispenser for daily gentle body cleansing and our 300ml traditional jar for deep face & blemish purifying.',
+    description: 'Experience the complete clarifying ritual with both liquid and traditional forms of authentic African Black Soap. The 500ml liquid soap pump offers convenient, gentle daily cleansing for shower and bath, while the 300ml traditional hand-packed jar provides an intensive weekly detoxifying treatment for acne, blemishes, and congested pores.\n\nHandcrafted with natural plantain skin ash, cocoa pod ash, and pure shea butter.',
     includedItems: [
       { name: 'African Black Liquid Soap', size: '500 ml / 16.9 fl oz', price: 12.99, desc: 'Convenient pump dispenser for gentle daily clarifying body wash.' },
-      { name: 'African Black Soap Traditional Jar', size: '300 g / 10.5 oz', price: 11.99, desc: 'Traditional hand-packed soap jar for targeted blemish clearing & weekly detox.' }
+      { name: 'African Black Soap Traditional Jar', size: '300 ml / 10.1 fl oz', price: 11.99, desc: 'Traditional hand-packed soap jar for targeted blemish clearing & weekly detox.' }
     ],
     benefits: [
       'Complete duo ritual: daily liquid cleanser + deep clarifying jar',
@@ -590,20 +590,20 @@ const PRODUCTS = [
     gallery: ['/african_black_soap_primary.jpg']
   },
   {
-    id: 'black-soap-300g',
+    id: 'black-soap-300ml',
     category: 'cleansers',
-    name: 'Black Soap Bar (300g)',
+    name: 'Black Soap Bar (300ml)',
     tagline: 'Botanical oil cleansing bar.',
-    subtitle: 'Traditional Bar • 300g • Clarifying',
+    subtitle: 'Traditional Bar • 300ml • Clarifying',
     price: 8.00,
-    badge: 'BOTANICAL BAR • 300 G',
-    volume: '300 g / 10.5 oz',
+    badge: 'BOTANICAL BAR • 300 ML',
+    volume: '300 ml / 10.1 fl oz',
     rating: '4.9',
     reviewsCount: 89,
     cleanMedia: true,
-    image: '/black_soap_bar_300g.jpg',
-    shortDescription: 'Traditional handcrafted 300g African Black Soap cleansing bar made with plantain ash, cocoa pods and botanical oils.',
-    description: 'Hand-shaped into a rich 300g botanical cleansing bar, our authentic African Black Soap deeply lifts daily impurities while natural oils and unrefined shea butter keep your skin supple.',
+    image: '/black_soap_bar_300ml.jpg',
+    shortDescription: 'Traditional handcrafted 300ml African Black Soap cleansing formula made with plantain ash, cocoa pods and botanical oils.',
+    description: 'Handcrafted in a rich 300ml botanical cleansing size, our authentic African Black Soap deeply lifts daily impurities while natural oils and unrefined shea butter keep your skin supple.',
     perfectFor: [
       'Deep pore cleansing',
       'Blemish-prone & oily skin',
@@ -611,7 +611,7 @@ const PRODUCTS = [
       'Natural exfoliating lather'
     ],
     howToUse: 'Work up a creamy lather in wet hands or on a washcloth, cleanse skin gently, and rinse clean. Store on a dry soap dish.',
-    gallery: ['/black_soap_bar_300g.jpg']
+    gallery: ['/black_soap_bar_300ml.jpg']
   },
   {
     id: 'hair-growth-oil-100ml',
@@ -638,20 +638,20 @@ const PRODUCTS = [
     gallery: ['/hair_growth_oil_100ml.jpg']
   },
   {
-    id: 'ayurvedic-hair-butter-300g',
+    id: 'ayurvedic-hair-butter-300ml',
     category: 'haircare',
-    name: 'Ayurvedic Hair Butter (300g)',
+    name: 'Ayurvedic Hair Butter (300ml)',
     tagline: 'Hair conditioning butter.',
-    subtitle: 'Herbal Butter • Moisture Lock • 300g',
+    subtitle: 'Herbal Butter • Moisture Lock • 300ml',
     price: 6.00,
-    badge: 'HAIRCARE • 300 G',
-    volume: '300 g / 10.58 oz',
+    badge: 'HAIRCARE • 300 ML',
+    volume: '300 ml / 10.1 fl oz',
     rating: '5.0',
     reviewsCount: 68,
     cleanMedia: true,
-    image: '/ayurvedic_hair_butter_300g.jpg',
-    shortDescription: 'Rich 300g Ayurvedic Hair Butter infused with traditional herbs and shea to lock in lasting curl & strand moisture.',
-    description: 'Whipped with unrefined botanical butters and nourishing Ayurvedic herbs in a 300g jar, this conditioning hair butter softens coarse, dry or textured hair while sealing split-prone ends.',
+    image: '/ayurvedic_hair_butter_300ml.jpg',
+    shortDescription: 'Rich 300ml Ayurvedic Hair Butter infused with traditional herbs and shea to lock in lasting curl & strand moisture.',
+    description: 'Whipped with unrefined botanical butters and nourishing Ayurvedic herbs in a 300ml jar, this conditioning hair butter softens coarse, dry or textured hair while sealing split-prone ends.',
     perfectFor: [
       'Locking in daily moisture (LOC/LCO)',
       'Twist-outs, braids & protective styles',
@@ -659,7 +659,7 @@ const PRODUCTS = [
       'Sealing hair ends'
     ],
     howToUse: 'Rub a small amount between palms until creamy, then smooth onto damp or dry sections from mid-lengths to ends.',
-    gallery: ['/ayurvedic_hair_butter_300g.jpg']
+    gallery: ['/ayurvedic_hair_butter_300ml.jpg']
   },
   {
     id: 'nourishing-shampoo-250ml',
@@ -3704,7 +3704,7 @@ function AppContent() {
                       <Check size={16} color="#C5A059" /> <strong>African Black Liquid Soap</strong> (500ml / 16.9 fl oz)
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
-                      <Check size={16} color="#C5A059" /> <strong>African Black Soap Jar</strong> (300g / 10.5 oz)
+                      <Check size={16} color="#C5A059" /> <strong>African Black Soap Jar</strong> (300ml / 10.1 fl oz)
                     </div>
                   </div>
 
@@ -3836,7 +3836,7 @@ function AppContent() {
                       <Check size={16} color="#C5A059" /> <strong>African Black Liquid Soap</strong> (500ml / 16.9 fl oz)
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
-                      <Check size={16} color="#C5A059" /> <strong>African Black Soap Jar</strong> (300g / 10.5 oz)
+                      <Check size={16} color="#C5A059" /> <strong>African Black Soap Jar</strong> (300ml / 10.1 fl oz)
                     </div>
                     <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#DFCAA7', borderRadius: '6px', fontSize: '0.8rem', color: '#2D3A29', marginTop: 'auto' }}>
                       ✨ Complete duo ritual: daily wash dispenser + deep clarifying jar
