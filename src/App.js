@@ -109,9 +109,10 @@ const PRODUCTS = [
     subtitle: 'Pure • Rich • Nourishing',
     price: 14.99,
     badge: '100% RAW & UNREFINED',
-    volume: '250 g / 8.8 oz',
+    volume: '350 ml / 11.8 fl oz',
     rating: '5.0',
     reviewsCount: 168,
+    cleanMedia: true,
     image: '/shea_butter_primary.jpg',
     shortDescription: 'Rich, creamy and naturally nourishing, our pure shea butter is a simple skincare essential for keeping your skin soft, moisturised and protected from dryness.',
     description: 'Our pure shea butter is a natural skincare staple, traditionally valued for its moisturising and skin-conditioning properties. Sourced with love and meticulous attention to purity, it absorbs beautifully to leave your skin feeling deeply cared for.',
@@ -166,9 +167,10 @@ const PRODUCTS = [
     subtitle: 'Rich • Creamy • Luxurious',
     price: 18.99,
     badge: 'SIGNATURE FORMULA',
-    volume: '250 g / 8.8 oz',
+    volume: '300 ml / 10.1 fl oz',
     rating: '5.0',
     reviewsCount: 192,
+    cleanMedia: true,
     image: '/body_butter_primary.jpg',
     shortDescription: 'Our rich body butter combines the goodness of natural ingredients to give your skin a beautifully soft and moisturised feel.',
     description: 'Give your skin a richer moisturising experience with our luxurious body butter. Designed for those moments when your skin needs extra nourishment, velvet smoothness and loving care.',
@@ -266,9 +268,9 @@ const PRODUCTS = [
     category: 'combos',
     isCombo: true,
     includedItems: [
-      { name: 'Pure Shea Butter', size: '250 g', desc: 'Deeply moisturises and helps keep skin soft and nourished.' },
+      { name: 'Pure Shea Butter', size: '350 ml', desc: 'Deeply moisturises and helps keep skin soft and nourished.' },
       { name: 'Pure Coconut Oil', size: '200 ml', desc: 'A versatile natural oil that helps soften and moisturise the skin.' },
-      { name: 'Luxe Body Butter', size: '250 g', desc: 'A rich, creamy formula for beautifully soft and moisturised skin.' }
+      { name: 'Luxe Body Butter', size: '300 ml', desc: 'A rich, creamy formula for beautifully soft and moisturised skin.' }
     ],
     name: 'The Luxe Trio Gift Set',
     tagline: 'The complete natural luxury collection.',
@@ -306,18 +308,18 @@ const PRODUCTS = [
     price: 59.00,
     originalPrice: 70.95,
     badge: '★ 5-PIECE COMBO · SAVE £11.95',
-    volume: 'Complete 5-Piece Full-Size Set (1,500g Total)',
+    volume: 'Complete 5-Piece Full-Size Set',
     rating: '5.0',
     reviewsCount: 248,
     isCombo: true,
     category: 'combos',
     image: '/licht_luxe_all_five_products_water.png',
-    shortDescription: 'Experience the complete head-to-toe botanical luxury collection featuring all 5 essentials: Pure Shea Butter (250g), Pure Coconut Oil (200ml), Luxe Body Butter (250g), African Black Liquid Soap (500ml), and African Black Soap (300g).',
+    shortDescription: 'Experience the complete head-to-toe botanical luxury collection featuring all 5 essentials: Pure Shea Butter (350ml), Pure Coconut Oil (200ml), Luxe Body Butter (300ml), African Black Liquid Soap (500ml), and African Black Soap (300g).',
     description: 'Experience the goodness of nature with our complete skincare collection. This exclusive bundle brings together five carefully selected skincare essentials to cleanse, moisturise, soften and nourish your skin.\n\nFrom rich shea butter to luxurious body butter and traditional African black soap, everything you need for your daily skincare routine is in one bundle.\n\nGive your skin the natural care it deserves. Handcrafted with love and from LOVEWORLD.',
     includedItems: [
       {
         name: 'Pure Shea Butter',
-        size: '250 g / 8.8 oz',
+        size: '350 ml / 11.8 fl oz',
         price: 14.99,
         desc: 'Deeply moisturises and helps keep skin soft and nourished.'
       },
@@ -329,7 +331,7 @@ const PRODUCTS = [
       },
       {
         name: 'Luxe Body Butter',
-        size: '250 g / 8.8 oz',
+        size: '300 ml / 10.1 fl oz',
         price: 18.99,
         desc: 'A rich, creamy formula for beautifully soft and moisturised skin.'
       },
@@ -350,7 +352,7 @@ const PRODUCTS = [
       'All 5 signature essentials together in one beautiful collection',
       'Complete daily routine: Cleanse, Moisturise, Soften and Nourish',
       'Individual Total: £70.95 — Special Bundle Price: £59.00 (Save £11.95)',
-      'Includes Pure Shea Butter (250g), Coconut Oil (200ml), Body Butter (250g), Black Liquid Soap (500ml) & Black Soap (300g)',
+      'Includes Pure Shea Butter (350ml), Coconut Oil (200ml), Body Butter (300ml), Black Liquid Soap (500ml) & Black Soap (300g)',
       '100% natural ingredients & deep moisturisation for healthy, glowing skin',
       'Handcrafted with love and from LOVEWORLD'
     ],
@@ -368,7 +370,7 @@ const PRODUCTS = [
       '/licht_luxe_all_five_products_water.png',
       '/licht_luxe_all_five_products_floating.jpg',
       '/luxe_complete_skincare_bundle_banner.jpg',
-      '/combo_trio_floating.png',
+      '/luxe_trio_primary.jpg',
       '/combo_soap_liquid.png',
       '/combo_soap_jar.png'
     ]
@@ -800,6 +802,55 @@ export const formatCurrency = (amount) => {
   if (isNaN(num)) return currencyFormatter.format(0);
   return currencyFormatter.format(num);
 };
+
+export const formatEspees = (amount) => {
+  const num = Number(amount);
+  if (isNaN(num)) return '0.00 ESP';
+  return `${num.toFixed(2)} ESP`;
+};
+
+const CardPriceStack = ({ price, originalPrice, volume }) => (
+  <div className="card-price-row" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginBottom: '1rem' }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.5rem' }}>
+      <span style={{ fontSize: '1.35rem', fontWeight: 700, color: '#6E5535' }}>
+        {formatEspees(price)}
+      </span>
+      {originalPrice && (
+        <span style={{ fontSize: '0.95rem', color: '#8C948B', textDecoration: 'line-through', fontWeight: 500 }}>
+          {formatEspees(originalPrice)}
+        </span>
+      )}
+      {volume && (
+        <span className="card-volume" style={{ fontSize: '0.85rem', color: '#5C635B', fontWeight: 400, marginLeft: originalPrice ? '0' : '0.15rem' }}>
+          ({volume})
+        </span>
+      )}
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem' }}>
+      <span style={{ fontSize: '0.95rem', fontWeight: 600, color: '#5C635B' }}>
+        {formatCurrency(price)}
+      </span>
+      {originalPrice && (
+        <>
+          <span style={{ fontSize: '0.82rem', color: '#8C948B', textDecoration: 'line-through', fontWeight: 500 }}>
+            {formatCurrency(originalPrice)}
+          </span>
+          <span style={{
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            color: '#2D3A29',
+            backgroundColor: 'rgba(197, 160, 89, 0.25)',
+            border: '1px solid #C5A059',
+            padding: '0.15rem 0.45rem',
+            borderRadius: '4px'
+          }}>
+            Save {formatEspees(originalPrice - price)} / {formatCurrency(originalPrice - price)} ({Math.round(((originalPrice - price) / originalPrice) * 100)}% OFF)
+          </span>
+        </>
+      )}
+    </div>
+  </div>
+);
 
 const paypalInitialOptions = {
   'client-id': PAYPAL_CLIENT_ID,
@@ -2958,27 +3009,37 @@ function AppContent() {
                     {activeProduct.subtitle}
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.5rem', borderBottom: '1px solid #E5DFC5', paddingBottom: '1.25rem' }}>
-                    <span style={{ fontSize: '2.5rem', fontWeight: 700, color: '#6E5535' }}>{formatCurrency(activeProduct.price)}</span>
-                    {activeProduct.originalPrice && (
-                      <>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginBottom: '1.5rem', borderBottom: '1px solid #E5DFC5', paddingBottom: '1.25rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.75rem' }}>
+                      <span style={{ fontSize: '2.5rem', fontWeight: 700, color: '#6E5535', lineHeight: 1.05 }}>{formatEspees(activeProduct.price)}</span>
+                      {activeProduct.originalPrice && (
                         <span style={{ fontSize: '1.35rem', color: '#8C948B', textDecoration: 'line-through', fontWeight: 500 }}>
-                          {formatCurrency(activeProduct.originalPrice)}
+                          {formatEspees(activeProduct.originalPrice)}
                         </span>
-                        <span style={{
-                          fontSize: '0.85rem',
-                          fontWeight: 700,
-                          color: '#2D3A29',
-                          backgroundColor: 'rgba(197, 160, 89, 0.25)',
-                          border: '1.5px solid #C5A059',
-                          padding: '0.25rem 0.65rem',
-                          borderRadius: '6px'
-                        }}>
-                          Save {formatCurrency(activeProduct.originalPrice - activeProduct.price)} ({Math.round(((activeProduct.originalPrice - activeProduct.price) / activeProduct.originalPrice) * 100)}% OFF)
-                        </span>
-                      </>
-                    )}
-                    <span style={{ fontSize: '1rem', color: '#5C635B' }}>({activeProduct.volume})</span>
+                      )}
+                      <span style={{ fontSize: '1rem', color: '#5C635B' }}>({activeProduct.volume})</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem' }}>
+                      <span style={{ fontSize: '1.25rem', fontWeight: 600, color: '#5C635B' }}>{formatCurrency(activeProduct.price)}</span>
+                      {activeProduct.originalPrice && (
+                        <>
+                          <span style={{ fontSize: '1rem', color: '#8C948B', textDecoration: 'line-through', fontWeight: 500 }}>
+                            {formatCurrency(activeProduct.originalPrice)}
+                          </span>
+                          <span style={{
+                            fontSize: '0.85rem',
+                            fontWeight: 700,
+                            color: '#2D3A29',
+                            backgroundColor: 'rgba(197, 160, 89, 0.25)',
+                            border: '1.5px solid #C5A059',
+                            padding: '0.25rem 0.65rem',
+                            borderRadius: '6px'
+                          }}>
+                            Save {formatEspees(activeProduct.originalPrice - activeProduct.price)} / {formatCurrency(activeProduct.originalPrice - activeProduct.price)} ({Math.round(((activeProduct.originalPrice - activeProduct.price) / activeProduct.originalPrice) * 100)}% OFF)
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   <p style={{ color: '#5C635B', fontSize: '1.05rem', lineHeight: 1.75, marginBottom: '2rem' }}>
@@ -3002,7 +3063,7 @@ function AppContent() {
                         style={{ flexGrow: 1, justifyContent: 'center', padding: '1rem 2rem', fontSize: '0.95rem', fontWeight: 600 }}
                         onClick={() => addToCart(activeProduct, pdpQuantity)}
                       >
-                        <ShoppingBag size={18} /> ADD TO BAG · {formatCurrency(activeProduct.price * pdpQuantity)} ({(activeProduct.price * pdpQuantity).toFixed(2)} ESP)
+                        <ShoppingBag size={18} /> ADD TO BAG · {formatEspees(activeProduct.price * pdpQuantity)} ({formatCurrency(activeProduct.price * pdpQuantity)})
                       </button>
 
                       <a
@@ -3189,8 +3250,13 @@ function AppContent() {
                       >
                         {product.name}
                       </h3>
-                      <div className="card-price-row" style={{ fontSize: '1.15rem', fontWeight: 600, color: '#6E5535', marginBottom: '0.75rem' }}>
-                        {formatCurrency(product.price)} <span className="card-volume" style={{ fontSize: '0.8rem', color: '#5C635B', fontWeight: 400 }}>({product.volume})</span>
+                      <div className="card-price-row" style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', marginBottom: '0.75rem' }}>
+                        <div style={{ fontSize: '1.15rem', fontWeight: 600, color: '#6E5535' }}>
+                          {formatEspees(product.price)} <span className="card-volume" style={{ fontSize: '0.8rem', color: '#5C635B', fontWeight: 400 }}>({product.volume})</span>
+                        </div>
+                        <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#5C635B' }}>
+                          {formatCurrency(product.price)}
+                        </div>
                       </div>
 
                       <div className="card-actions-row" style={{ marginTop: 'auto', display: 'flex', gap: '0.5rem' }}>
@@ -3199,7 +3265,7 @@ function AppContent() {
                           style={{ flexGrow: 1, justifyContent: 'center', padding: '0.75rem', fontSize: '0.8rem' }}
                           onClick={() => addToCart(product)}
                         >
-                          <ShoppingBag size={14} /> ADD · {formatCurrency(product.price)} ({Number(product.price).toFixed(2)} ESP)
+                          <ShoppingBag size={14} /> ADD · {formatEspees(product.price)} ({formatCurrency(product.price)})
                         </button>
                         <button
                           className="btn-secondary card-btn-secondary"
@@ -3523,32 +3589,7 @@ function AppContent() {
                       >
                         {product.name}
                       </h3>
-                      <div className="card-price-row" style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
-                        <span style={{ fontSize: '1.35rem', fontWeight: 700, color: '#6E5535' }}>
-                          {formatCurrency(product.price)}
-                        </span>
-                        {product.originalPrice && (
-                          <>
-                            <span style={{ fontSize: '0.95rem', color: '#8C948B', textDecoration: 'line-through', fontWeight: 500 }}>
-                              {formatCurrency(product.originalPrice)}
-                            </span>
-                            <span style={{
-                              fontSize: '0.72rem',
-                              fontWeight: 700,
-                              color: '#2D3A29',
-                              backgroundColor: 'rgba(197, 160, 89, 0.25)',
-                              border: '1px solid #C5A059',
-                              padding: '0.15rem 0.45rem',
-                              borderRadius: '4px'
-                            }}>
-                              Save {formatCurrency(product.originalPrice - product.price)} ({Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF)
-                            </span>
-                          </>
-                        )}
-                        <span className="card-volume" style={{ fontSize: '0.85rem', color: '#5C635B', fontWeight: 400, marginLeft: product.originalPrice ? '0' : '0.2rem' }}>
-                          ({product.volume})
-                        </span>
-                      </div>
+                      <CardPriceStack price={product.price} originalPrice={product.originalPrice} volume={product.volume} />
 
                       <p className="card-desc" style={{ fontSize: '0.9rem', color: '#5C635B', marginBottom: '1.25rem', lineHeight: 1.6 }}>
                         {product.shortDescription}
@@ -3560,7 +3601,7 @@ function AppContent() {
                           style={{ flexGrow: 1, justifyContent: 'center', padding: '0.85rem' }}
                           onClick={() => addToCart(product)}
                         >
-                          <ShoppingBag size={16} /> ADD · {formatCurrency(product.price)} ({Number(product.price).toFixed(2)} ESP)
+                          <ShoppingBag size={16} /> ADD · {formatEspees(product.price)} ({formatCurrency(product.price)})
                         </button>
                         <button
                           className="btn-secondary card-btn-secondary"
@@ -3624,15 +3665,17 @@ function AppContent() {
                     <h2 className="font-display" style={{ fontSize: '2.25rem', color: '#2D3A29', margin: '0.25rem 0' }}>
                       The Complete Luxe Naturals
                     </h2>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.65rem', marginTop: '0.25rem' }}>
-                      <span style={{ fontSize: '1.85rem', fontWeight: 700, color: '#6E5535' }}>{formatCurrency(59.00)}</span>
-                      <span style={{ backgroundColor: '#FAF6EE', border: '1px solid #C5A059', color: '#6E5535', fontSize: '0.9rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: '4px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', marginTop: '0.25rem' }}>
+                      <span style={{ backgroundColor: '#FAF6EE', border: '1px solid #C5A059', color: '#6E5535', fontSize: '1.5rem', fontWeight: 700, padding: '0.2rem 0.75rem', borderRadius: '4px' }}>
                         ⚡ 59.00 ESP
                       </span>
-                      <span style={{ fontSize: '1.1rem', color: '#8C948B', textDecoration: 'line-through' }}>{formatCurrency(70.95)}</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2D3A29', backgroundColor: 'rgba(197, 160, 89, 0.25)', border: '1px solid #C5A059', padding: '0.15rem 0.5rem', borderRadius: '4px' }}>
-                        Save £11.95 (17% OFF)
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.55rem' }}>
+                        <span style={{ fontSize: '1.15rem', fontWeight: 700, color: '#5C635B' }}>{formatCurrency(59.00)}</span>
+                        <span style={{ fontSize: '0.95rem', color: '#8C948B', textDecoration: 'line-through' }}>{formatCurrency(70.95)}</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2D3A29', backgroundColor: 'rgba(197, 160, 89, 0.25)', border: '1px solid #C5A059', padding: '0.15rem 0.5rem', borderRadius: '4px' }}>
+                          Save 11.95 ESP / £11.95 (17% OFF)
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -3649,13 +3692,13 @@ function AppContent() {
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.75rem', flexGrow: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
-                      <Check size={16} color="#C5A059" /> <strong>Pure Shea Butter</strong> (250g / 8.8 oz)
+                      <Check size={16} color="#C5A059" /> <strong>Pure Shea Butter</strong> (350ml / 11.8 fl oz)
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
                       <Check size={16} color="#C5A059" /> <strong>Pure Coconut Oil</strong> (200ml / 7.0 fl oz)
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
-                      <Check size={16} color="#C5A059" /> <strong>Luxe Body Butter</strong> (250g / 8.8 oz)
+                      <Check size={16} color="#C5A059" /> <strong>Luxe Body Butter</strong> (300ml / 10.1 fl oz)
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
                       <Check size={16} color="#C5A059" /> <strong>African Black Liquid Soap</strong> (500ml / 16.9 fl oz)
@@ -3671,7 +3714,7 @@ function AppContent() {
                       style={{ flexGrow: 1, justifyContent: 'center', padding: '0.95rem' }}
                       onClick={() => addToCart(PRODUCTS.find(p => p.id === 'complete-luxe-collection'))}
                     >
-                      Add to Bag · {formatCurrency(59.00)} (59.00 ESP)
+                      Add to Bag · 59.00 ESP ({formatCurrency(59.00)})
                     </button>
                     <button
                       className="btn-secondary"
@@ -3692,15 +3735,17 @@ function AppContent() {
                     <h2 className="font-display" style={{ fontSize: '2.25rem', color: '#2D3A29', margin: '0.25rem 0' }}>
                       The Complete Ritual Set
                     </h2>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.65rem', marginTop: '0.25rem' }}>
-                      <span style={{ fontSize: '1.85rem', fontWeight: 700, color: '#6E5535' }}>{formatCurrency(39.99)}</span>
-                      <span style={{ backgroundColor: '#FAF6EE', border: '1px solid #C5A059', color: '#6E5535', fontSize: '0.9rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: '4px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', marginTop: '0.25rem' }}>
+                      <span style={{ backgroundColor: '#FAF6EE', border: '1px solid #C5A059', color: '#6E5535', fontSize: '1.5rem', fontWeight: 700, padding: '0.2rem 0.75rem', borderRadius: '4px' }}>
                         ⚡ 39.99 ESP
                       </span>
-                      <span style={{ fontSize: '1.1rem', color: '#8C948B', textDecoration: 'line-through' }}>{formatCurrency(55.97)}</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2D3A29', backgroundColor: 'rgba(197, 160, 89, 0.25)', border: '1px solid #C5A059', padding: '0.15rem 0.5rem', borderRadius: '4px' }}>
-                        Save £15.98 (29% OFF)
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.55rem' }}>
+                        <span style={{ fontSize: '1.15rem', fontWeight: 700, color: '#5C635B' }}>{formatCurrency(39.99)}</span>
+                        <span style={{ fontSize: '0.95rem', color: '#8C948B', textDecoration: 'line-through' }}>{formatCurrency(55.97)}</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2D3A29', backgroundColor: 'rgba(197, 160, 89, 0.25)', border: '1px solid #C5A059', padding: '0.15rem 0.5rem', borderRadius: '4px' }}>
+                          Save 15.98 ESP / £15.98 (29% OFF)
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -3717,13 +3762,13 @@ function AppContent() {
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.75rem', flexGrow: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
-                      <Check size={16} color="#C5A059" /> <strong>Pure Shea Butter</strong> (250g / 8.8 oz)
+                      <Check size={16} color="#C5A059" /> <strong>Pure Shea Butter</strong> (350ml / 11.8 fl oz)
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
                       <Check size={16} color="#C5A059" /> <strong>Pure Coconut Oil</strong> (200ml / 7.0 fl oz)
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.925rem', color: '#2D3A29' }}>
-                      <Check size={16} color="#C5A059" /> <strong>Luxe Body Butter</strong> (250g / 8.8 oz)
+                      <Check size={16} color="#C5A059" /> <strong>Luxe Body Butter</strong> (300ml / 10.1 fl oz)
                     </div>
                     <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#DFCAA7', borderRadius: '6px', fontSize: '0.8rem', color: '#2D3A29', marginTop: 'auto' }}>
                       ✨ Presented in a luxury gift box with gold ribbon
@@ -3736,7 +3781,7 @@ function AppContent() {
                       style={{ flexGrow: 1, justifyContent: 'center', padding: '0.95rem' }}
                       onClick={() => addToCart(PRODUCTS.find(p => p.id === 'luxe-trio-gift-set'))}
                     >
-                      Add to Bag · {formatCurrency(39.99)} (39.99 ESP)
+                      Add to Bag · 39.99 ESP ({formatCurrency(39.99)})
                     </button>
                     <button
                       className="btn-secondary"
@@ -3761,15 +3806,17 @@ function AppContent() {
                     <h2 className="font-display" style={{ fontSize: '2.25rem', color: '#2D3A29', margin: '0.25rem 0' }}>
                       Clarifying Duo Set
                     </h2>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.65rem', marginTop: '0.25rem' }}>
-                      <span style={{ fontSize: '1.85rem', fontWeight: 700, color: '#6E5535' }}>{formatCurrency(21.99)}</span>
-                      <span style={{ backgroundColor: '#FAF6EE', border: '1px solid #C5A059', color: '#6E5535', fontSize: '0.9rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: '4px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', marginTop: '0.25rem' }}>
+                      <span style={{ backgroundColor: '#FAF6EE', border: '1px solid #C5A059', color: '#6E5535', fontSize: '1.5rem', fontWeight: 700, padding: '0.2rem 0.75rem', borderRadius: '4px' }}>
                         ⚡ 21.99 ESP
                       </span>
-                      <span style={{ fontSize: '1.1rem', color: '#8C948B', textDecoration: 'line-through' }}>{formatCurrency(24.98)}</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2D3A29', backgroundColor: 'rgba(197, 160, 89, 0.25)', border: '1px solid #C5A059', padding: '0.15rem 0.5rem', borderRadius: '4px' }}>
-                        Save £2.99 (12% OFF)
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.55rem' }}>
+                        <span style={{ fontSize: '1.15rem', fontWeight: 700, color: '#5C635B' }}>{formatCurrency(21.99)}</span>
+                        <span style={{ fontSize: '0.95rem', color: '#8C948B', textDecoration: 'line-through' }}>{formatCurrency(24.98)}</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2D3A29', backgroundColor: 'rgba(197, 160, 89, 0.25)', border: '1px solid #C5A059', padding: '0.15rem 0.5rem', borderRadius: '4px' }}>
+                          Save 2.99 ESP / £2.99 (12% OFF)
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -3802,7 +3849,7 @@ function AppContent() {
                       style={{ flexGrow: 1, justifyContent: 'center', padding: '0.95rem' }}
                       onClick={() => addToCart(PRODUCTS.find(p => p.id === 'african-black-soap-clarifying-duo'))}
                     >
-                      Add to Bag · {formatCurrency(21.99)} (21.99 ESP)
+                      Add to Bag · 21.99 ESP ({formatCurrency(21.99)})
                     </button>
                     <button
                       className="btn-secondary"
@@ -4348,19 +4395,23 @@ function AppContent() {
 
                 <div
                   style={{ backgroundColor: '#F4EFE6', borderRadius: '12px', overflow: 'hidden', border: '1px solid #E5DFC5', boxShadow: 'var(--shadow-soft)', cursor: 'pointer' }}
-                  onClick={() => openProductDetail(PRODUCTS[1])}
+                  onClick={() => openProductDetail(PRODUCTS.find(p => p.id === 'coconut-oil-100ml') || PRODUCTS[1])}
                 >
                   <div style={{ height: '340px', overflow: 'hidden' }}>
                     <img
                       src="/coconut_oil_split_showcase.jpg"
-                      alt="Pure Coconut Oil split showcase artwork"
+                      alt="Pure Coconut Oil 100ml split showcase artwork"
                       style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center' }}
                     />
                   </div>
                   <div style={{ padding: '1.5rem' }}>
-                    <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: '#C5A059', fontWeight: 600 }}>100% COLD PRESSED</div>
-                    <h3 className="font-display" style={{ fontSize: '1.6rem', color: '#2D3A29', marginTop: '0.25rem' }}>Pure Coconut Oil</h3>
-                    <p style={{ fontSize: '0.85rem', color: '#5C635B', marginTop: '0.35rem' }}>Nature's versatile nourishing oil · {formatCurrency(22.00)}</p>
+                    <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: '#C5A059', fontWeight: 600 }}>100% COLD PRESSED · 100 ML</div>
+                    <h3 className="font-display" style={{ fontSize: '1.6rem', color: '#2D3A29', marginTop: '0.25rem' }}>Coconut Oil (100ml)</h3>
+                    <p style={{ fontSize: '0.85rem', color: '#5C635B', marginTop: '0.35rem', lineHeight: 1.5 }}>
+                      Nature's versatile nourishing oil<br />
+                      <strong style={{ color: '#6E5535' }}>{formatEspees(3.90)}</strong><br />
+                      <span>{formatCurrency(3.90)}</span>
+                    </p>
                   </div>
                 </div>
 
@@ -4476,32 +4527,7 @@ function AppContent() {
                       >
                         {product.name}
                       </h3>
-                      <div className="card-price-row" style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
-                        <span style={{ fontSize: '1.35rem', fontWeight: 700, color: '#6E5535' }}>
-                          {formatCurrency(product.price)}
-                        </span>
-                        {product.originalPrice && (
-                          <>
-                            <span style={{ fontSize: '0.95rem', color: '#8C948B', textDecoration: 'line-through', fontWeight: 500 }}>
-                              {formatCurrency(product.originalPrice)}
-                            </span>
-                            <span style={{
-                              fontSize: '0.72rem',
-                              fontWeight: 700,
-                              color: '#2D3A29',
-                              backgroundColor: 'rgba(197, 160, 89, 0.25)',
-                              border: '1px solid #C5A059',
-                              padding: '0.15rem 0.45rem',
-                              borderRadius: '4px'
-                            }}>
-                              Save {formatCurrency(product.originalPrice - product.price)} ({Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF)
-                            </span>
-                          </>
-                        )}
-                        <span className="card-volume" style={{ fontSize: '0.85rem', color: '#5C635B', fontWeight: 400, marginLeft: product.originalPrice ? '0' : '0.2rem' }}>
-                          ({product.volume})
-                        </span>
-                      </div>
+                      <CardPriceStack price={product.price} originalPrice={product.originalPrice} volume={product.volume} />
 
                       <p className="card-desc" style={{ fontSize: '0.9rem', color: '#5C635B', marginBottom: '1.25rem', lineHeight: 1.6 }}>
                         {product.shortDescription}
@@ -4513,7 +4539,7 @@ function AppContent() {
                           style={{ flexGrow: 1, justifyContent: 'center', padding: '0.85rem' }}
                           onClick={() => addToCart(product)}
                         >
-                          <ShoppingBag size={16} /> ADD · {formatCurrency(product.price)} ({Number(product.price).toFixed(2)} ESP)
+                          <ShoppingBag size={16} /> ADD · {formatEspees(product.price)} ({formatCurrency(product.price)})
                         </button>
                         <button
                           className="btn-secondary card-btn-secondary"
@@ -4782,7 +4808,10 @@ function AppContent() {
                           <span className="qty-num">{item.quantity}</span>
                           <button className="qty-btn" onClick={() => updateCartQuantity(item.id, 1)}><Plus size={12} /></button>
                         </div>
-                        <div style={{ fontWeight: 600, color: '#6E5535' }}>{formatCurrency(item.price * item.quantity)}</div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontWeight: 700, color: '#6E5535' }}>{formatEspees(item.price * item.quantity)}</div>
+                          <div style={{ fontSize: '0.78rem', color: '#5C635B' }}>{formatCurrency(item.price * item.quantity)}</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -4845,23 +4874,26 @@ function AppContent() {
 
                 <div className="cart-subtotal-row" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#5C635B', marginBottom: '0.35rem' }}>
                   <span>Subtotal</span>
-                  <span>{formatCurrency(cartSubtotal)}</span>
+                  <span>{formatEspees(cartSubtotal)} ({formatCurrency(cartSubtotal)})</span>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#5C635B', marginBottom: '0.5rem' }}>
                   <span>Delivery ({deliveryOption === 'express' ? 'Express 1–2 Days' : 'Standard 3–5 Days'})</span>
                   <span style={{ fontWeight: 600, color: deliveryFee === 0 ? '#2D3A29' : '#6E5535' }}>
-                    {deliveryFee === 0 ? 'FREE' : formatCurrency(deliveryFee)}
+                    {deliveryFee === 0 ? 'FREE' : `${formatEspees(deliveryFee)} (${formatCurrency(deliveryFee)})`}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.15rem', fontWeight: 700, color: '#2D3A29', borderTop: '1px solid #E5DFC5', paddingTop: '0.5rem', marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: '1.15rem', fontWeight: 700, color: '#2D3A29', borderTop: '1px solid #E5DFC5', paddingTop: '0.5rem', marginBottom: '1rem' }}>
                   <span>Total</span>
-                  <span style={{ color: '#6E5535' }}>{formatCurrency(cartTotal)}</span>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ color: '#6E5535' }}>{formatEspees(cartTotal)}</div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#5C635B' }}>{formatCurrency(cartTotal)}</div>
+                  </div>
                 </div>
 
                 <button className="btn-primary checkout-btn" onClick={openCheckout} style={{ width: '100%', justifyContent: 'center' }}>
-                  Proceed to Checkout · {formatCurrency(cartTotal)}
+                  Proceed to Checkout · {formatEspees(cartTotal)} ({formatCurrency(cartTotal)})
                 </button>
                 <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.8rem', color: '#5C635B' }}>
                   Or call <a href="tel:07831082965" style={{ color: '#2D3A29', fontWeight: 600 }}>07831082965</a> to order directly
@@ -4910,7 +4942,8 @@ function AppContent() {
                     <img src={p.image} alt={p.name} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '4px' }} />
                     <div>
                       <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem', color: '#2D3A29' }}>{p.name}</div>
-                      <div style={{ fontSize: '0.85rem', color: '#5C635B' }}>{formatCurrency(p.price)} · {p.subtitle}</div>
+                      <div style={{ fontSize: '0.85rem', color: '#6E5535', fontWeight: 700 }}>{formatEspees(p.price)}</div>
+                      <div style={{ fontSize: '0.8rem', color: '#5C635B' }}>{formatCurrency(p.price)} · {p.subtitle}</div>
                     </div>
                   </div>
                 ))}
@@ -4947,8 +4980,13 @@ function AppContent() {
                       <div style={{ fontSize: '0.85rem', color: '#2D3A29', fontWeight: 600 }}>{item.name}</div>
                       <div style={{ fontSize: '0.75rem', color: '#5C635B' }}>{item.volume}</div>
                     </div>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#2D3A29' }}>
-                      {formatCurrency(item.price * item.quantity)}
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#6E5535' }}>
+                        {formatEspees(item.price * item.quantity)}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#5C635B' }}>
+                        {formatCurrency(item.price * item.quantity)}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -4957,12 +4995,12 @@ function AppContent() {
               <div style={{ borderTop: '1px solid #E5DFC5', paddingTop: '1.25rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem', color: '#5C635B' }}>
                   <span>Subtotal</span>
-                  <span>{formatCurrency(cartSubtotal)}</span>
+                  <span>{formatEspees(cartSubtotal)} ({formatCurrency(cartSubtotal)})</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem', color: '#5C635B' }}>
                   <span>Delivery ({deliveryOption === 'express' ? 'Express 1–2 Days' : 'Standard 3–5 Days'})</span>
                   <span style={{ color: deliveryFee === 0 ? '#2D3A29' : '#6E5535', fontWeight: 600 }}>
-                    {deliveryFee === 0 ? 'FREE (Orders over £70)' : formatCurrency(deliveryFee)}
+                    {deliveryFee === 0 ? 'FREE (Orders over 70 ESP / £70)' : `${formatEspees(deliveryFee)} (${formatCurrency(deliveryFee)})`}
                   </span>
                 </div>
                 {shippingAddress.shippingCity && (
@@ -4971,9 +5009,12 @@ function AppContent() {
                     <span>{shippingAddress.shippingCity}, UK</span>
                   </div>
                 )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.15rem', color: '#2D3A29', fontWeight: 700, borderTop: '1px solid #ECE7D8', paddingTop: '0.75rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: '1.15rem', color: '#2D3A29', fontWeight: 700, borderTop: '1px solid #ECE7D8', paddingTop: '0.75rem' }}>
                   <span>Total</span>
-                  <span style={{ color: '#6E5535' }}>{formatCurrency(cartTotal)}</span>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ color: '#6E5535' }}>{formatEspees(cartTotal)}</div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#5C635B' }}>{formatCurrency(cartTotal)}</div>
+                  </div>
                 </div>
               </div>
             </div>
