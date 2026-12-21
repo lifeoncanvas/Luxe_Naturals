@@ -369,7 +369,7 @@ export default function AdminPortal({
             ],
             total: Number(o.totalAmount || 12.99),
             paymentMethod: o.paymentMethod || 'Online Payment',
-            paymentStatus: 'Paid',
+            paymentStatus: rawStatus === 'REFUNDED' ? 'Refunded' : (rawStatus === 'CANCELLED' ? 'Cancelled' : (rawStatus === 'PENDING' ? 'Pending' : 'Paid')),
             deliveryStatus: deliveryStatus,
             courier: o.carrier || 'Royal Mail Tracked 24',
             trackingNumber: o.trackingNumber || 'RM912048590GB',
@@ -2404,6 +2404,10 @@ export default function AdminPortal({
                           typeLabel = 'Shipping Update';
                           typeBg = 'rgba(80, 210, 220, 0.15)';
                           typeColor = '#50D2DC';
+                        } else if (e.emailType === 'PAYMENT_FAILED_RETRY') {
+                          typeLabel = 'Payment Retry Notice';
+                          typeBg = 'rgba(255, 107, 107, 0.16)';
+                          typeColor = '#FF9E9E';
                         }
 
                         return (
