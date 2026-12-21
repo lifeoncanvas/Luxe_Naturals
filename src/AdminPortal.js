@@ -391,8 +391,11 @@ export default function AdminPortal({
 
   // Payment Transactions Audit State (All attempts: SUCCESS, FAILED, CANCELLED, TIMEOUT, INITIATED)
   const [paymentTransactions, setPaymentTransactions] = useState([]);
+  const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [txSearchQuery, setTxSearchQuery] = useState('');
   const [txStatusFilter, setTxStatusFilter] = useState('all');
+  const [isTestingSmtp, setIsTestingSmtp] = useState(false);
+  const [resendingEmailId, setResendingEmailId] = useState(null);
 
   const [promoteMode, setPromoteMode] = useState('promote'); // 'promote' | 'create'
   const [promoteEmail, setPromoteEmail] = useState('');
@@ -620,6 +623,8 @@ export default function AdminPortal({
           if (Array.isArray(txData)) {
             setPaymentTransactions(txData);
           }
+        } else {
+          console.warn('Payment transactions HTTP status:', txRes.status);
         }
       } catch (txErr) {
         console.warn('Payment transactions fetch error:', txErr);
@@ -689,6 +694,49 @@ export default function AdminPortal({
       }
     } catch (e) {
       console.warn('Status backend sync error:', e);
+    }
+  };
+
+  const handleTestSmtpEmail = async () => {
+    setIsTestingSmtp(true);
+    try {
+      const token = localStorage.getItem('lln_token');
+      const res = await fetch(`${API_BASE}/admin/email-test`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ email: currentUser?.email || 'info@lichtluxenaturals.org' })
+      });
+      const data = await res.json().catch(() => ({}));
+      showAdminToast(data.message || (res.ok ? 'SMTP test completed.' : 'SMTP test failed.'));
+      fetchLiveAdminData();
+    } catch (err) {
+      showAdminToast('SMTP test request error: ' + err.message);
+    } finally {
+      setIsTestingSmtp(false);
+    }
+  };
+
+  const handleResendEmailLog = async (logId) => {
+    setResendingEmailId(logId);
+    try {
+      const token = localStorage.getItem('lln_token');
+      const res = await fetch(`${API_BASE}/admin/email-logs/${logId}/resend`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      showAdminToast(data.message || (res.ok ? 'Email re-sent successfully.' : 'Failed to resend email.'));
+      fetchLiveAdminData();
+    } catch (err) {
+      showAdminToast('Resend request failed: ' + err.message);
+    } finally {
+      setResendingEmailId(null);
     }
   };
 
@@ -2426,7 +2474,16 @@ export default function AdminPortal({
                     Real-time transactional email history, OTP reset codes, and delivery statuses recorded in Supabase Cloud.
                   </p>
                 </div>
-                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    className="admin-btn admin-btn-gold"
+                    onClick={handleTestSmtpEmail}
+                    disabled={isTestingSmtp}
+                    title="Send live SMTP verification email"
+                  >
+                    <Mail size={14} />
+                    <span>{isTestingSmtp ? 'Testing SMTP...' : 'Test SMTP Delivery'}</span>
+                  </button>
                   <button
                     className="admin-btn admin-btn-outline"
                     onClick={fetchLiveAdminData}
@@ -2456,7 +2513,7 @@ export default function AdminPortal({
                     <CheckCircle2 size={18} color="#4AB97A" />
                   </div>
                   <div className="admin-kpi-value" style={{ color: '#4AB97A' }}>
-                    {emailLogs.filter(e => e.status === 'SENT').length}
+                    {emailLogs.filter(e => e.status === 'SENT' || e.status === 'RETRIED').length}
                   </div>
                   <div className="admin-kpi-sub">Confirmed via SMTP</div>
                 </div>
@@ -2556,7 +2613,7 @@ export default function AdminPortal({
                         return matchQ && matchStatus;
                       })
                       .map(e => {
-                        const isSent = e.status === 'SENT';
+                        const isSent = e.status === 'SENT' || e.status === 'RETRIED';
                         const isFailed = e.status === 'FAILED';
 
                         // Purpose label & color
@@ -2691,12 +2748,30 @@ export default function AdminPortal({
 
                             <td style={{ fontSize: '0.78rem' }}>
                               {isFailed ? (
-                                <span style={{ color: '#FF9E9E', fontStyle: 'italic' }}>
-                                  {e.errorMessage || 'Authentication failed'} (x{e.retryCount || 2} retries)
-                                </span>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-start' }}>
+                                  <span style={{ color: '#FF9E9E', fontStyle: 'italic' }}>
+                                    {e.errorMessage || 'Authentication failed'} (x{e.retryCount || 2} retries)
+                                  </span>
+                                  <button
+                                    onClick={() => handleResendEmailLog(e.id)}
+                                    disabled={resendingEmailId === e.id}
+                                    style={{
+                                      backgroundColor: 'rgba(197, 160, 89, 0.16)',
+                                      color: '#C5A059',
+                                      border: '1px solid rgba(197, 160, 89, 0.5)',
+                                      padding: '0.2rem 0.55rem',
+                                      borderRadius: '4px',
+                                      fontSize: '0.72rem',
+                                      fontWeight: 700,
+                                      cursor: 'pointer'
+                                    }}
+                                  >
+                                    {resendingEmailId === e.id ? 'Resending...' : '↻ Resend Email'}
+                                  </button>
+                                </div>
                               ) : (
                                 <span style={{ color: '#8A9488' }}>
-                                  Delivered via SMTP
+                                  {e.status === 'RETRIED' ? 'Delivered via SMTP Retry/Fallback' : 'Delivered via SMTP'}
                                 </span>
                               )}
                             </td>
@@ -2857,7 +2932,8 @@ export default function AdminPortal({
                       <th>Amount</th>
                       <th>Status</th>
                       <th>Details & Diagnostics</th>
-                      <th style={{ textAlign: 'right' }}>Time</th>
+                      <th>Time</th>
+                      <th style={{ textAlign: 'right' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2870,6 +2946,9 @@ export default function AdminPortal({
                           (tx.orderNumber || '').toLowerCase().includes(q) ||
                           (tx.customerName || '').toLowerCase().includes(q) ||
                           (tx.customerEmail || '').toLowerCase().includes(q) ||
+                          (tx.customerPhone || '').toLowerCase().includes(q) ||
+                          (tx.itemsSummary || '').toLowerCase().includes(q) ||
+                          (tx.paymentProvider || '').toLowerCase().includes(q) ||
                           (tx.paymentMethod || '').toLowerCase().includes(q) ||
                           (tx.errorMessage || '').toLowerCase().includes(q);
                         const matchStatus = txStatusFilter === 'all' || tx.status === txStatusFilter;
@@ -2902,7 +2981,12 @@ export default function AdminPortal({
                           : '—';
 
                         return (
-                          <tr key={tx.id}>
+                          <tr
+                            key={tx.id}
+                            onClick={() => setSelectedTransaction(tx)}
+                            style={{ cursor: 'pointer' }}
+                            title="Click to inspect full transaction audit details"
+                          >
                             <td>
                               <div style={{ color: '#FAF7F2', fontWeight: 700, fontSize: '0.82rem', fontFamily: 'monospace' }}>
                                 {tx.transactionRef}
@@ -2935,15 +3019,18 @@ export default function AdminPortal({
                               <div style={{ color: '#D6DDD3', fontWeight: 600, fontSize: '0.82rem' }}>
                                 {tx.paymentMethod || tx.paymentProvider}
                               </div>
-                              {tx.deliveryOption && (
-                                <div style={{ color: '#8A9488', fontSize: '0.72rem', textTransform: 'capitalize' }}>
-                                  {tx.deliveryOption} delivery
-                                </div>
-                              )}
+                              <div style={{ color: '#8A9488', fontSize: '0.71rem' }}>
+                                {tx.paymentProvider || 'GATEWAY'}{tx.deliveryOption ? ` · ${tx.deliveryOption} delivery` : ''}
+                              </div>
                             </td>
 
-                            <td style={{ color: '#FAF7F2', fontWeight: 700, fontSize: '0.88rem', whiteSpace: 'nowrap' }}>
-                              {amountDisplay}
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <div style={{ color: '#FAF7F2', fontWeight: 700, fontSize: '0.88rem' }}>{amountDisplay}</div>
+                              {tx.amount != null && (
+                                <div style={{ color: '#8A9488', fontSize: '0.71rem' }}>
+                                  {cur === 'ESP' ? `£${Number(tx.amount).toFixed(2)}` : `${Number(tx.amount).toFixed(2)} ESP`}
+                                </div>
+                              )}
                             </td>
 
                             <td>
@@ -2961,6 +3048,11 @@ export default function AdminPortal({
                               }}>
                                 {st}
                               </span>
+                              {tx.retryEmailSent && (
+                                <div style={{ color: '#C5A059', fontSize: '0.68rem', marginTop: '0.2rem' }}>
+                                  ✉ Retry email sent
+                                </div>
+                              )}
                             </td>
 
                             <td style={{ maxWidth: '300px', fontSize: '0.77rem' }}>
@@ -2985,10 +3077,20 @@ export default function AdminPortal({
                               )}
                             </td>
 
-                            <td style={{ textAlign: 'right', color: '#8A9488', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+                            <td style={{ color: '#8A9488', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
                               {tx.createdAt
                                 ? new Date(tx.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
                                 : 'Recent'}
+                            </td>
+
+                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
+                              <button
+                                className="admin-btn admin-btn-outline"
+                                style={{ padding: '0.3rem 0.65rem', fontSize: '0.75rem' }}
+                                onClick={() => setSelectedTransaction(tx)}
+                              >
+                                <Eye size={13} /> Details
+                              </button>
                             </td>
                           </tr>
                         );
@@ -2996,7 +3098,7 @@ export default function AdminPortal({
 
                     {paymentTransactions.length === 0 && (
                       <tr>
-                        <td colSpan={7} style={{ textAlign: 'center', padding: '3rem 1rem', color: '#8A9488' }}>
+                        <td colSpan={8} style={{ textAlign: 'center', padding: '3rem 1rem', color: '#8A9488' }}>
                           <CreditCard size={32} color="#C5A059" style={{ opacity: 0.5, marginBottom: '0.75rem' }} />
                           <div style={{ fontSize: '1rem', fontWeight: 600, color: '#FAF7F2' }}>No Payment Transactions Yet</div>
                           <div style={{ fontSize: '0.85rem', marginTop: '0.25rem' }}>
@@ -3122,6 +3224,106 @@ export default function AdminPortal({
                 <Trash2 size={14} /> Remove Order
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL 1B: PAYMENT TRANSACTION AUDIT DETAILS                               */}
+      {/* ========================================================================= */}
+      {selectedTransaction && (
+        <div className="admin-modal-overlay" onClick={() => setSelectedTransaction(null)}>
+          <div className="admin-modal-card" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
+            <button className="admin-modal-close" onClick={() => setSelectedTransaction(null)}>
+              <X size={20} />
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
+              <span style={{
+                padding: '0.25rem 0.7rem',
+                borderRadius: '4px',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                backgroundColor: selectedTransaction.status === 'SUCCESS'
+                  ? 'rgba(74, 185, 122, 0.18)'
+                  : (selectedTransaction.status === 'FAILED' ? 'rgba(255, 107, 107, 0.18)' : 'rgba(240, 179, 78, 0.18)'),
+                color: selectedTransaction.status === 'SUCCESS'
+                  ? '#4AB97A'
+                  : (selectedTransaction.status === 'FAILED' ? '#FF6B6B' : '#F0B34E')
+              }}>
+                {selectedTransaction.status}
+              </span>
+              <span style={{ fontSize: '0.78rem', color: '#A0A89F' }}>
+                {selectedTransaction.createdAt ? new Date(selectedTransaction.createdAt).toLocaleString('en-GB') : 'Recent'}
+              </span>
+            </div>
+
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', color: '#FAF7F2', margin: '0 0 1.25rem 0' }}>
+              Transaction {selectedTransaction.transactionRef}
+            </h2>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+              <div style={{ backgroundColor: '#141B13', border: '1px solid rgba(229, 223, 197, 0.12)', borderRadius: '10px', padding: '1rem' }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#C5A059', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '0.45rem' }}>
+                  CUSTOMER DETAILS
+                </div>
+                <div style={{ color: '#FAF7F2', fontWeight: 600, fontSize: '0.95rem' }}>{selectedTransaction.customerName || 'Guest Checkout'}</div>
+                <div style={{ color: '#A0A89F', fontSize: '0.82rem', marginTop: '0.25rem' }}>✉ {selectedTransaction.customerEmail || 'Not provided'}</div>
+                <div style={{ color: '#A0A89F', fontSize: '0.82rem', marginTop: '0.15rem' }}>✆ {selectedTransaction.customerPhone || 'Not provided'}</div>
+              </div>
+
+              <div style={{ backgroundColor: '#141B13', border: '1px solid rgba(229, 223, 197, 0.12)', borderRadius: '10px', padding: '1rem' }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#C5A059', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '0.45rem' }}>
+                  PAYMENT &amp; AMOUNT
+                </div>
+                <div style={{ color: '#FAF7F2', fontWeight: 700, fontSize: '1.15rem' }}>
+                  {selectedTransaction.amount != null
+                    ? ((selectedTransaction.currency || 'GBP').toUpperCase() === 'ESP'
+                        ? `${Number(selectedTransaction.amount).toFixed(2)} ESP (£${Number(selectedTransaction.amount).toFixed(2)})`
+                        : `£${Number(selectedTransaction.amount).toFixed(2)} (${Number(selectedTransaction.amount).toFixed(2)} ESP)`)
+                    : 'Amount N/A'}
+                </div>
+                <div style={{ color: '#D6DDD3', fontSize: '0.82rem', marginTop: '0.25rem' }}>
+                  Method: {selectedTransaction.paymentMethod || '—'} ({selectedTransaction.paymentProvider || 'GATEWAY'})
+                </div>
+                {selectedTransaction.deliveryOption && (
+                  <div style={{ color: '#A0A89F', fontSize: '0.8rem', marginTop: '0.15rem', textTransform: 'capitalize' }}>
+                    Delivery Tier: {selectedTransaction.deliveryOption}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div style={{ backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(229,223,197,0.1)', borderRadius: '8px', padding: '1rem', marginBottom: '1.25rem', fontSize: '0.83rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+              <div><strong style={{ color: '#C5A059' }}>Gateway / PayPal Order ID:</strong> <span style={{ fontFamily: 'monospace', color: '#FAF7F2' }}>{selectedTransaction.paypalOrderId || 'None'}</span></div>
+              <div><strong style={{ color: '#C5A059' }}>Linked Store Order #:</strong> <span style={{ fontFamily: 'monospace', color: '#FAF7F2' }}>{selectedTransaction.orderNumber ? `#${selectedTransaction.orderNumber}` : 'Not created (unpaid / failed)'}</span></div>
+              <div><strong style={{ color: '#C5A059' }}>Gateway Status:</strong> <span style={{ color: '#D6DDD3' }}>{selectedTransaction.gatewayStatus || '—'}</span></div>
+              <div><strong style={{ color: '#C5A059' }}>3D Secure (3DS):</strong> <span style={{ color: '#D6DDD3' }}>{selectedTransaction.threeDsResult || 'N/A'}</span></div>
+              <div><strong style={{ color: '#C5A059' }}>Retry Email Dispatched:</strong> <span style={{ color: '#D6DDD3' }}>{selectedTransaction.retryEmailSent ? 'Yes (Customer notified to retry)' : 'No'}</span></div>
+              <div><strong style={{ color: '#C5A059' }}>Items:</strong> <span style={{ color: '#D6DDD3' }}>{selectedTransaction.itemsSummary || '—'}</span></div>
+              {selectedTransaction.errorMessage && (
+                <div style={{ marginTop: '0.35rem', padding: '0.65rem', borderRadius: '6px', backgroundColor: 'rgba(255, 107, 107, 0.1)', border: '1px solid rgba(255, 107, 107, 0.3)', color: '#FF9E9E', wordBreak: 'break-word' }}>
+                  <strong>Gateway / Error Details:</strong><br />
+                  {selectedTransaction.errorMessage}
+                </div>
+              )}
+            </div>
+
+            {selectedTransaction.orderNumber && orders.find(o => o.id === selectedTransaction.orderNumber) && (
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  className="admin-btn admin-btn-gold"
+                  onClick={() => {
+                    const matched = orders.find(o => o.id === selectedTransaction.orderNumber);
+                    setSelectedTransaction(null);
+                    if (matched) setSelectedOrder(matched);
+                  }}
+                >
+                  <FileText size={14} /> Open Full Order #{selectedTransaction.orderNumber}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
