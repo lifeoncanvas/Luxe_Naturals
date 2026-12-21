@@ -416,6 +416,297 @@ const PRODUCTS = [
       '/combo_soap_jar.png'
     ]
   },
+  {
+    id: 'coconut-oil-100ml',
+    category: 'oils',
+    name: 'Coconut Oil (100ml)',
+    tagline: 'Pure cold-pressed coconut care.',
+    subtitle: 'Travel Size • Pure • Nourishing',
+    price: 3.90,
+    badge: 'FESTIVE CATALOGUE • 100 ML',
+    volume: '100 ml / 3.4 fl oz',
+    rating: '4.9',
+    reviewsCount: 64,
+    cleanMedia: true,
+    image: '/coconut_oil_100ml.jpg',
+    shortDescription: 'Pure cold-pressed coconut oil in a handy 100ml bottle for everyday skin, hair and cuticle nourishment.',
+    description: 'Thoughtfully cold-pressed to preserve natural lipids and nutrients, this compact 100ml Coconut Oil absorbs cleanly to moisturise skin, smooth dry patches and add natural shine to hair.',
+    perfectFor: [
+      'Everyday body care',
+      'Travel-friendly hydration',
+      'Hair & scalp nourishment',
+      'Cuticle & nail care',
+      'Light massage'
+    ],
+    howToUse: 'Warm a small amount in clean hands and massage gently into skin or apply sparingly through damp hair ends.',
+    gallery: ['/coconut_oil_100ml.jpg']
+  },
+  {
+    id: 'virgin-coconut-oil-250ml',
+    category: 'oils',
+    name: 'Virgin Coconut Oil (250ml)',
+    tagline: 'Pure coconut body oil.',
+    subtitle: 'Virgin • Cold Pressed • Body & Hair',
+    price: 7.00,
+    badge: 'VIRGIN COLD PRESSED • 250 ML',
+    volume: '250 ml / 8.5 fl oz',
+    rating: '5.0',
+    reviewsCount: 82,
+    cleanMedia: true,
+    image: '/virgin_coconut_oil_250ml.jpg',
+    shortDescription: 'Pure virgin coconut oil in a generous 250ml bottle to soften skin, seal in moisture and condition dry hair.',
+    description: 'Unrefined and cold-pressed from fresh coconut meat, our 250ml Virgin Coconut Oil delivers daily multi-purpose moisture with a smooth, silky finish for face, body and hair.',
+    perfectFor: [
+      'Daily body moisturising',
+      'After-bath hydration',
+      'Hair oil treatments',
+      'Dry elbows & heels',
+      'Gentle makeup removal'
+    ],
+    howToUse: 'Apply to slightly damp skin after bathing to lock in softness, or massage into scalp before washing.',
+    gallery: ['/virgin_coconut_oil_250ml.jpg']
+  },
+  {
+    id: 'virgin-coconut-oil-300ml',
+    category: 'oils',
+    name: 'Virgin Coconut Oil (300ml)',
+    tagline: 'Pure coconut body oil.',
+    subtitle: 'Cold Pressed • Rich • Moisturising',
+    price: 9.00,
+    badge: 'VIRGIN COLD PRESSED • 300 ML',
+    volume: '300 ml / 10.1 fl oz',
+    rating: '5.0',
+    reviewsCount: 75,
+    cleanMedia: true,
+    image: '/virgin_coconut_oil_300ml.jpg',
+    shortDescription: 'Our 300ml cold-pressed Virgin Coconut Oil nourishes skin and hair with naturally rich fatty acids.',
+    description: 'Cold-pressed to keep every botanical nutrient intact, our 300ml Virgin Coconut Oil deeply conditions dry skin, soothes tightness and restores a supple, luminous glow.',
+    perfectFor: [
+      'Deep body hydration',
+      'Dry skin & rough patches',
+      'Hot oil hair masks',
+      'Aromatherapy massage',
+      'Whole-family skincare'
+    ],
+    howToUse: 'Smooth a few drops across clean skin or work through hair lengths and scalp as a conditioning treatment.',
+    gallery: ['/virgin_coconut_oil_300ml.jpg']
+  },
+  {
+    id: 'virgin-coconut-oil-350ml',
+    category: 'oils',
+    name: 'Virgin Coconut Oil (350ml)',
+    tagline: 'Pure coconut body oil.',
+    subtitle: 'Value Size • Cold Pressed • Pure',
+    price: 10.00,
+    badge: 'VALUE 350 ML • COLD PRESSED',
+    volume: '350 ml / 11.8 fl oz',
+    rating: '5.0',
+    reviewsCount: 91,
+    cleanMedia: true,
+    image: '/virgin_coconut_oil_350ml.jpg',
+    shortDescription: 'Full 350ml value bottle of pure cold-pressed Virgin Coconut Oil for head-to-toe skin and hair nourishment.',
+    description: 'Our largest single Virgin Coconut Oil bottle—350ml of unrefined, cold-pressed botanical goodness crafted for daily moisturising, protective scalp care and radiant skin all year round.',
+    perfectFor: [
+      'Family bathroom staple',
+      'Full-body moisture seal',
+      'Pre-shampoo hair treatment',
+      'Sensitive & dry skin',
+      'Post-sun soothing care'
+    ],
+    howToUse: 'Pour a small amount into palms and massage over clean, damp skin or hair until absorbed.',
+    gallery: ['/virgin_coconut_oil_350ml.jpg']
+  },
+  {
+    id: 'body-butter-300ml',
+    category: 'moisturizers',
+    name: 'Body Butter (300ml)',
+    tagline: 'Whipped botanical luxury.',
+    subtitle: 'Natural Butters • Velvety • Softening',
+    price: 8.00,
+    badge: '300 ML JAR • NATURAL BUTTERS',
+    volume: '300 ml / 10.1 fl oz',
+    rating: '5.0',
+    reviewsCount: 96,
+    cleanMedia: true,
+    image: '/body_butter_300ml.jpg',
+    shortDescription: 'Natural whipped Body Butter in a 300ml jar blended with pure shea and botanical oils for velvety-soft skin.',
+    description: 'Formulated with unrefined shea butter and rich natural oils in a generous 300ml jar, our Body Butter melts effortlessly on contact to comfort dry skin and deliver long-lasting hydration.',
+    perfectFor: [
+      'Intensive dry skin relief',
+      'After-shower moisturising',
+      'Softening rough knees & heels',
+      'Daily glow routine'
+    ],
+    howToUse: 'Scoop a modest amount and glide evenly over clean skin until silky and absorbed.',
+    gallery: ['/body_butter_300ml.jpg']
+  },
+  {
+    id: 'shea-butter-350ml',
+    category: 'moisturizers',
+    name: 'Shea Butter (350ml)',
+    tagline: 'Pure unrefined shea butter.',
+    subtitle: 'Raw • Unrefined • 350ml Jar',
+    price: 10.00,
+    badge: '100% UNREFINED • 350 ML',
+    volume: '350 ml / 11.8 fl oz',
+    rating: '5.0',
+    reviewsCount: 118,
+    cleanMedia: true,
+    image: '/shea_butter_350ml.jpg',
+    shortDescription: 'Generous 350ml jar of 100% pure unrefined African shea butter for deep, barrier-protecting nourishment.',
+    description: 'Crafted from pure, unrefined African shea nuts and packaged in a generous 350ml jar, this rich botanical balm conditions dry, flaky or weather-exposed skin without synthetic fillers.',
+    perfectFor: [
+      'Very dry skin',
+      'Skin barrier protection',
+      'Hands, feet & cuticles',
+      'Whipped butter DIY & hair sealing'
+    ],
+    howToUse: 'Warm a pea-to-almond sized amount between palms until melted, then massage gently into skin or hair.',
+    gallery: ['/shea_butter_350ml.jpg']
+  },
+  {
+    id: 'black-liquid-soap-500ml',
+    category: 'cleansers',
+    name: 'Black Liquid Soap (500ml)',
+    tagline: 'Liquid cleansing soap.',
+    subtitle: 'Botanical Cleanse • Gentle • 500ml',
+    price: 8.00,
+    badge: 'FESTIVE CATALOGUE • 500 ML',
+    volume: '500 ml / 16.9 fl oz',
+    rating: '4.9',
+    reviewsCount: 108,
+    image: '/african_black_soap_primary.jpg',
+    shortDescription: 'Authentic liquid African black soap in a 500ml pump bottle for a purifying, non-stripping head-to-toe cleanse.',
+    description: 'Traditionally brewed from plantain skin ash, cocoa pod ash and nourishing botanical oils, our 500ml Black Liquid Soap creates a silky natural lather that leaves skin clear, fresh and balanced.',
+    perfectFor: [
+      'Daily face & body wash',
+      'Clarifying congested pores',
+      'Balanced everyday cleansing',
+      'Gentle scalp clarifying'
+    ],
+    howToUse: 'Pump onto wet hands or sponge, lather over damp skin, and rinse thoroughly with warm water.',
+    gallery: ['/african_black_soap_primary.jpg']
+  },
+  {
+    id: 'black-soap-300g',
+    category: 'cleansers',
+    name: 'Black Soap Bar (300g)',
+    tagline: 'Botanical oil cleansing bar.',
+    subtitle: 'Traditional Bar • 300g • Clarifying',
+    price: 8.00,
+    badge: 'BOTANICAL BAR • 300 G',
+    volume: '300 g / 10.5 oz',
+    rating: '4.9',
+    reviewsCount: 89,
+    cleanMedia: true,
+    image: '/black_soap_bar_300g.jpg',
+    shortDescription: 'Traditional handcrafted 300g African Black Soap cleansing bar made with plantain ash, cocoa pods and botanical oils.',
+    description: 'Hand-shaped into a rich 300g botanical cleansing bar, our authentic African Black Soap deeply lifts daily impurities while natural oils and unrefined shea butter keep your skin supple.',
+    perfectFor: [
+      'Deep pore cleansing',
+      'Blemish-prone & oily skin',
+      'Full-body wash bar',
+      'Natural exfoliating lather'
+    ],
+    howToUse: 'Work up a creamy lather in wet hands or on a washcloth, cleanse skin gently, and rinse clean. Store on a dry soap dish.',
+    gallery: ['/black_soap_bar_300g.jpg']
+  },
+  {
+    id: 'hair-growth-oil-100ml',
+    category: 'haircare',
+    name: 'Hair Growth Oil (100ml)',
+    tagline: 'Nourish • Strengthen • Grow.',
+    subtitle: 'Herbal Elixir • Scalp & Roots • 100ml',
+    price: 8.00,
+    badge: 'HAIRCARE • 100 ML',
+    volume: '100 ml / 3.38 fl oz',
+    rating: '5.0',
+    reviewsCount: 74,
+    cleanMedia: true,
+    image: '/hair_growth_oil_100ml.jpg',
+    shortDescription: 'Potent blend of natural oils and herbal extracts in a 100ml pump bottle to nourish the scalp and reduce breakage.',
+    description: 'Infused with botanical extracts, hibiscus and nourishing carrier oils, our Hair Growth Oil targets dry scalps and fragile strands to help reduce breakage and promote fuller, healthier-looking hair.',
+    perfectFor: [
+      'Scalp massage rituals',
+      'Edge & crown nourishment',
+      'Reducing breakage & dryness',
+      'Hot oil treatments & protective styles'
+    ],
+    howToUse: 'Apply a few drops directly to the scalp and massage gently with fingertips for 3–5 minutes. Use 3–4 times weekly.',
+    gallery: ['/hair_growth_oil_100ml.jpg']
+  },
+  {
+    id: 'ayurvedic-hair-butter-300g',
+    category: 'haircare',
+    name: 'Ayurvedic Hair Butter (300g)',
+    tagline: 'Hair conditioning butter.',
+    subtitle: 'Herbal Butter • Moisture Lock • 300g',
+    price: 6.00,
+    badge: 'HAIRCARE • 300 G',
+    volume: '300 g / 10.58 oz',
+    rating: '5.0',
+    reviewsCount: 68,
+    cleanMedia: true,
+    image: '/ayurvedic_hair_butter_300g.jpg',
+    shortDescription: 'Rich 300g Ayurvedic Hair Butter infused with traditional herbs and shea to lock in lasting curl & strand moisture.',
+    description: 'Whipped with unrefined botanical butters and nourishing Ayurvedic herbs in a 300g jar, this conditioning hair butter softens coarse, dry or textured hair while sealing split-prone ends.',
+    perfectFor: [
+      'Locking in daily moisture (LOC/LCO)',
+      'Twist-outs, braids & protective styles',
+      'Softening dry or brittle curls',
+      'Sealing hair ends'
+    ],
+    howToUse: 'Rub a small amount between palms until creamy, then smooth onto damp or dry sections from mid-lengths to ends.',
+    gallery: ['/ayurvedic_hair_butter_300g.jpg']
+  },
+  {
+    id: 'nourishing-shampoo-250ml',
+    category: 'haircare',
+    name: 'Nourishing Shampoo (250ml)',
+    tagline: 'Hair cleansing product.',
+    subtitle: 'Gentle Cleanse • Botanical • 250ml',
+    price: 5.85,
+    badge: 'HAIRCARE • 250 ML',
+    volume: '250 ml / 8.45 fl oz',
+    rating: '4.9',
+    reviewsCount: 61,
+    cleanMedia: true,
+    image: '/nourishing_shampoo_250ml.jpg',
+    shortDescription: 'Botanical Nourishing Shampoo (250ml) that gently removes buildup from scalp and hair without stripping natural oils.',
+    description: 'Formulated for healthy scalp balance and soft, manageable strands, our 250ml Nourishing Shampoo lathers cleanly with plant-derived cleansers and soothing botanical extracts.',
+    perfectFor: [
+      'Weekly wash-day cleansing',
+      'Refreshing dry or flaky scalps',
+      'Natural, relaxed & colour-treated hair',
+      'Gentle buildup removal'
+    ],
+    howToUse: 'Wet hair thoroughly, massage shampoo into the scalp with fingertips to build a rich lather, then rinse cleanly.',
+    gallery: ['/nourishing_shampoo_250ml.jpg']
+  },
+  {
+    id: 'nourishing-conditioner-250ml',
+    category: 'haircare',
+    name: 'Nourishing Conditioner (250ml)',
+    tagline: 'Hair conditioning product.',
+    subtitle: 'Silky Slip • Shea & Coconut • 250ml',
+    price: 5.85,
+    badge: 'HAIRCARE • 250 ML',
+    volume: '250 ml / 8.45 fl oz',
+    rating: '4.9',
+    reviewsCount: 63,
+    cleanMedia: true,
+    image: '/nourishing_conditioner_250ml.jpg',
+    shortDescription: 'Creamy 250ml Nourishing Conditioner enriched with shea butter and coconut oil for effortless detangling and shine.',
+    description: 'Blended with moisturizing shea butter, cold-pressed coconut oil and soothing botanicals, our 250ml Nourishing Conditioner restores slip, tames frizz and leaves every strand soft and resilient.',
+    perfectFor: [
+      'Effortless finger & comb detangling',
+      'Softening dry or coarse strands',
+      'Restoring moisture after shampooing',
+      'Smooth, frizz-free manageability'
+    ],
+    howToUse: 'After shampooing, work generously from mid-lengths to ends, detangle gently, leave for 3–5 minutes and rinse thoroughly.',
+    gallery: ['/nourishing_conditioner_250ml.jpg']
+  },
 ];
 
 // Customer Reviews Dataset
@@ -2852,8 +3143,8 @@ function AppContent() {
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          objectPosition: (product.isCombo || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'center center' : 'center 60%',
-                          transform: (product.isCombo || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'none' : 'scale(1.14)',
+                          objectPosition: (product.isCombo || product.cleanMedia || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'center center' : 'center 60%',
+                          transform: (product.isCombo || product.cleanMedia || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'none' : 'scale(1.14)',
                           transition: 'transform 0.4s ease'
                         }}
                       />
@@ -2908,7 +3199,7 @@ function AppContent() {
                           style={{ flexGrow: 1, justifyContent: 'center', padding: '0.75rem', fontSize: '0.8rem' }}
                           onClick={() => addToCart(product)}
                         >
-                          <ShoppingBag size={14} /> ADD · {formatCurrency(product.price)} ({product.price} ESP)
+                          <ShoppingBag size={14} /> ADD · {formatCurrency(product.price)} ({Number(product.price).toFixed(2)} ESP)
                         </button>
                         <button
                           className="btn-secondary card-btn-secondary"
@@ -3116,15 +3407,50 @@ function AppContent() {
                   THE LICHT LUXE COLLECTION
                 </span>
                 <h1 className="font-display" style={{ fontSize: '4rem', color: '#1E221D' }}>
-                  Natural Body-Care Essentials
+                  Natural Body &amp; Hair Care Essentials
                 </h1>
-                <p style={{ color: '#5C635B', fontSize: '1.05rem', maxWidth: '600px', margin: '0.5rem auto 0 auto' }}>
-                  Handcrafted with pure, naturally derived ingredients for healthy, nourished and beautifully cared-for skin.
+                <p style={{ color: '#5C635B', fontSize: '1.05rem', maxWidth: '640px', margin: '0.5rem auto 1.75rem auto' }}>
+                  Handcrafted with pure, naturally derived ingredients for healthy, nourished skin, virgin oils and botanical haircare.
                 </p>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.65rem' }}>
+                  {[
+                    { key: 'all', label: `All Collection (${PRODUCTS.length})` },
+                    { key: 'oils', label: 'Virgin Coconut Oils' },
+                    { key: 'skincare', label: 'Skincare Essentials' },
+                    { key: 'haircare', label: 'Haircare Collection' },
+                    { key: 'combos', label: 'Gift Sets & Combos' }
+                  ].map(tab => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setShopCategory(tab.key)}
+                      style={{
+                        padding: '0.55rem 1.25rem',
+                        borderRadius: '999px',
+                        border: shopCategory === tab.key ? '1px solid #2D3A29' : '1px solid #C5A059',
+                        backgroundColor: shopCategory === tab.key ? '#2D3A29' : 'rgba(244, 239, 230, 0.85)',
+                        color: shopCategory === tab.key ? '#F4EFE6' : '#2D3A29',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        letterSpacing: '0.06em',
+                        textTransform: 'uppercase',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="product-cards-grid">
-                {PRODUCTS.map(product => (
+                {PRODUCTS.filter(product => {
+                  if (shopCategory === 'all') return true;
+                  if (shopCategory === 'oils') return product.category === 'oils' || product.id === 'pure-coconut-oil';
+                  if (shopCategory === 'skincare') return product.category === 'moisturizers' || product.category === 'cleansers';
+                  return product.category === shopCategory;
+                }).map(product => (
                   <div
                     key={product.id}
                     className="responsive-product-card" data-product-id={product.id} data-is-combo={product.isCombo ? 'true' : 'false'}
@@ -3151,8 +3477,8 @@ function AppContent() {
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          objectPosition: (product.isCombo || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'center center' : 'center 60%',
-                          transform: (product.isCombo || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'none' : 'scale(1.14)',
+                          objectPosition: (product.isCombo || product.cleanMedia || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'center center' : 'center 60%',
+                          transform: (product.isCombo || product.cleanMedia || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'none' : 'scale(1.14)',
                           transition: 'transform 0.4s ease'
                         }}
                       />
@@ -3234,7 +3560,7 @@ function AppContent() {
                           style={{ flexGrow: 1, justifyContent: 'center', padding: '0.85rem' }}
                           onClick={() => addToCart(product)}
                         >
-                          <ShoppingBag size={16} /> ADD · {formatCurrency(product.price)} ({product.price} ESP)
+                          <ShoppingBag size={16} /> ADD · {formatCurrency(product.price)} ({Number(product.price).toFixed(2)} ESP)
                         </button>
                         <button
                           className="btn-secondary card-btn-secondary"
@@ -4104,8 +4430,8 @@ function AppContent() {
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          objectPosition: (product.isCombo || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'center center' : 'center 60%',
-                          transform: (product.isCombo || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'none' : 'scale(1.14)',
+                          objectPosition: (product.isCombo || product.cleanMedia || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'center center' : 'center 60%',
+                          transform: (product.isCombo || product.cleanMedia || product.id === 'luxe-trio-gift-set' || product.id === 'complete-luxe-collection') ? 'none' : 'scale(1.14)',
                           transition: 'transform 0.4s ease'
                         }}
                       />
@@ -4187,7 +4513,7 @@ function AppContent() {
                           style={{ flexGrow: 1, justifyContent: 'center', padding: '0.85rem' }}
                           onClick={() => addToCart(product)}
                         >
-                          <ShoppingBag size={16} /> ADD · {formatCurrency(product.price)} ({product.price} ESP)
+                          <ShoppingBag size={16} /> ADD · {formatCurrency(product.price)} ({Number(product.price).toFixed(2)} ESP)
                         </button>
                         <button
                           className="btn-secondary card-btn-secondary"
